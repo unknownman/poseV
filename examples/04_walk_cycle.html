@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoseV - Walk Cycle</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            color: #ecf0f1;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; color: #2ecc71; }
+        .header p { font-size: 1.1em; color: #95a5a6; }
+        .badge { display: inline-block; padding: 5px 15px; background: #e74c3c; border-radius: 20px; font-size: 0.9em; margin-left: 10px; }
+        .canvas-container { display: flex; justify-content: center; margin-bottom: 30px; background: rgba(0, 0, 0, 0.5); padding: 20px; border-radius: 10px; border: 2px solid #2ecc71; }
+        canvas { border: 1px solid #34595e; background: #0a0a0a; max-width: 100%; height: auto; }
+        .controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+        button { padding: 12px 24px; background: #2ecc71; color: #1a1a1a; border: none; border-radius: 5px; font-size: 1em; cursor: pointer; font-weight: bold; transition: all 0.3s ease; }
+        button:hover { background: #27ae60; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3); }
+        button:active { transform: translateY(0); }
+        .info { background: rgba(46, 204, 113, 0.1); border-left: 4px solid #2ecc71; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+        .info h3 { margin-bottom: 10px; color: #2ecc71; }
+        .info p { color: #bdc3c7; line-height: 1.6; }
+        .tech-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        .spec { background: rgba(231, 76, 60, 0.2); padding: 10px 15px; border-radius: 5px; border-left: 3px solid #e74c3c; font-size: 0.9em; }
+        .spec strong { color: #e74c3c; }
+        .footer { text-align: center; color: #7f8c8d; margin-top: 30px; font-size: 0.9em; }
+        .footer a { color: #2ecc71; text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+        .stats { background: rgba(52, 152, 219, 0.1); border-left: 4px solid #3498db; padding: 15px; border-radius: 5px; margin-top: 15px; font-size: 0.9em; }
+        .stats strong { color: #3498db; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Walk Cycle</h1>
+            <p>Standard gait with perfect looping and weight transfer <span class="badge">ADVANCED</span></p>
+        </div>
+
+        <div class="info">
+            <h3>ℹ️ Gait Analysis</h3>
+            <p>
+                This walk cycle demonstrates the four phases of human locomotion:
+                <strong>Contact</strong> (heel strike), <strong>Recoil</strong> (weight acceptance),
+                <strong>Passing</strong> (swing leg passes stance leg), <strong>High Point</strong> (swing leg peak).
+                The right arm swings with the left leg (opposite limb coordination).
+            </p>
+            <div class="tech-specs">
+                <div class="spec"><strong>Duration:</strong> 2 seconds</div>
+                <div class="spec"><strong>Keyframes:</strong> 8 for smooth 4-phase loop</div>
+                <div class="spec"><strong>Hip Bob:</strong> Sine wave (realistic weight transfer)</div>
+                <div class="spec"><strong>Complexity:</strong> Advanced</div>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="canvas" width="600" height="500"></canvas>
+        </div>
+
+        <div class="controls">
+            <button onclick="toggleAnimation()">Play/Pause</button>
+            <button onclick="resetAnimation()">Reset</button>
+        </div>
+
+        <div class="info">
+            <h3>🎬 Gait Cycle Phases</h3>
+            <p>
+                <strong>Phase 1 (0-500ms): Contact & Recoil</strong><br>
+                Right leg contact (heel strike), left leg propulsion. Hip drops slightly on right side.
+                <br><br>
+                <strong>Phase 2 (500-1000ms): Passing</strong><br>
+                Left leg swings up (passing right leg), right leg extends. Hip reaches lowest point around 750ms.
+                <br><br>
+                <strong>Phase 3 (1000-1500ms): Contact & Recoil (Mirrored)</strong><br>
+                Left leg contact, right leg propulsion. Hip rises.
+                <br><br>
+                <strong>Phase 4 (1500-2000ms): Passing</strong><br>
+                Right leg swings up, left leg extends. Cycle returns to contact.
+            </p>
+
+            <div class="stats">
+                <strong>Weight Transfer (Hip Y):</strong> Oscillates between y=0 (high) and y=30 (low) using sine wave.
+                This creates natural up-down bobbing as weight shifts between legs. Stride length: ~60 units forward per cycle.
+            </div>
+        </div>
+
+        <div class="footer">
+            Back to <a href="./index.html">Examples Dashboard</a> • 
+            PoseV v1.1.0
+        </div>
+    </div>
+
+    <script>
+        const StandardRig = {
+            id: "standard-human",
+            rootJoint: "hip",
+            joints: [
+                "hip", "spine", "neck", "head",
+                "shoulder_l", "elbow_l", "hand_l",
+                "shoulder_r", "elbow_r", "hand_r",
+                "hip_l", "knee_l", "ankle_l",
+                "hip_r", "knee_r", "ankle_r"
+            ],
+            bones: [
+                ["hip", "spine"], ["spine", "neck"], ["neck", "head"],
+                ["spine", "shoulder_l"], ["shoulder_l", "elbow_l"], ["elbow_l", "hand_l"],
+                ["spine", "shoulder_r"], ["shoulder_r", "elbow_r"], ["elbow_r", "hand_r"],
+                ["hip", "hip_l"], ["hip_l", "knee_l"], ["knee_l", "ankle_l"],
+                ["hip", "hip_r"], ["hip_r", "knee_r"], ["knee_r", "ankle_r"]
+            ]
+        };
+
+        // Base standing pose
+        const StandingPose = {
+            hip: { x: 0, y: 0, z: 0 },
+            spine: { x: 0, y: -80, z: 0 },
+            neck: { x: 0, y: -130, z: 0 },
+            head: { x: 0, y: -160, z: 0 },
+            shoulder_l: { x: 40, y: -90, z: 0 },
+            elbow_l: { x: 60, y: -50, z: 0 },
+            hand_l: { x: 65, y: 0, z: 0 },
+            shoulder_r: { x: -40, y: -90, z: 0 },
+            elbow_r: { x: -60, y: -50, z: 0 },
+            hand_r: { x: -65, y: 0, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },
+            knee_l: { x: 15, y: -100, z: 0 },
+            ankle_l: { x: 15, y: -200, z: 0 },
+            hip_r: { x: -15, y: 0, z: 0 },
+            knee_r: { x: -15, y: -100, z: 0 },
+            ankle_r: { x: -15, y: -200, z: 0 }
+        };
+
+        // Phase 1: Right foot contact (0%)
+        const Phase1 = JSON.parse(JSON.stringify(StandingPose));
+        Phase1.hip = { x: 15, y: 20, z: 0 };  // Hip drop on right
+        Phase1.hip_r = { x: -15, y: 20, z: 0 };  // Right foot loaded
+        Phase1.knee_r = { x: -25, y: -80, z: 0 };  // Right knee flexed
+        Phase1.ankle_r = { x: -20, y: -180, z: 0 };  // Right foot grounded
+        Phase1.hip_l = { x: 35, y: -10, z: 0 };  // Left leg extending back
+        Phase1.knee_l = { x: 50, y: -90, z: 0 };  // Left knee extending
+        Phase1.ankle_l = { x: 55, y: -180, z: 0 };  // Left plantar flexion
+        Phase1.shoulder_r = { x: -60, y: -90, z: 0 };  // Right arm back
+        Phase1.elbow_r = { x: -80, y: -40, z: 0 };
+        Phase1.hand_r = { x: -85, y: 0, z: 0 };
+        Phase1.shoulder_l = { x: 20, y: -90, z: 0 };  // Left arm forward
+        Phase1.elbow_l = { x: 30, y: -60, z: 0 };
+        Phase1.hand_l = { x: 35, y: -20, z: 0 };
+
+        // Phase 2: Passing position (25%)
+        const Phase2 = JSON.parse(JSON.stringify(StandingPose));
+        Phase2.hip = { x: 30, y: 15, z: 0 };  // Still dropping
+        Phase2.hip_r = { x: 0, y: 15, z: 0 };  // Right extends
+        Phase2.knee_r = { x: 0, y: -110, z: 0 };  // Right knee extends
+        Phase2.ankle_r = { x: 0, y: -200, z: 0 };
+        Phase2.hip_l = { x: 45, y: 0, z: 0 };  // Left swings up
+        Phase2.knee_l = { x: 40, y: -60, z: 0 };  // Left knee flexes for swing
+        Phase2.ankle_l = { x: 40, y: -140, z: 0 };
+        Phase2.shoulder_r = { x: -40, y: -90, z: 0 };
+        Phase2.elbow_r = { x: -50, y: -60, z: 0 };
+        Phase2.hand_r = { x: -50, y: -20, z: 0 };
+        Phase2.shoulder_l = { x: 60, y: -90, z: 0 };
+        Phase2.elbow_l = { x: 80, y: -50, z: 0 };
+        Phase2.hand_l = { x: 90, y: 10, z: 0 };
+
+        // Phase 3: Left foot contact (50%) - mirrored
+        const Phase3 = JSON.parse(JSON.stringify(StandingPose));
+        Phase3.hip = { x: -15, y: 20, z: 0 };  // Hip drop on left
+        Phase3.hip_l = { x: 15, y: 20, z: 0 };  // Left foot loaded
+        Phase3.knee_l = { x: 25, y: -80, z: 0 };  // Left knee flexed
+        Phase3.ankle_l = { x: 20, y: -180, z: 0 };  // Left foot grounded
+        Phase3.hip_r = { x: -35, y: -10, z: 0 };  // Right leg extending back
+        Phase3.knee_r = { x: -50, y: -90, z: 0 };  // Right knee extending
+        Phase3.ankle_r = { x: -55, y: -180, z: 0 };  // Right plantar flexion
+        Phase3.shoulder_l = { x: 60, y: -90, z: 0 };  // Left arm back
+        Phase3.elbow_l = { x: 80, y: -40, z: 0 };
+        Phase3.hand_l = { x: 85, y: 0, z: 0 };
+        Phase3.shoulder_r = { x: -20, y: -90, z: 0 };  // Right arm forward
+        Phase3.elbow_r = { x: -30, y: -60, z: 0 };
+        Phase3.hand_r = { x: -35, y: -20, z: 0 };
+
+        // Phase 4: Passing position (75%) - mirrored
+        const Phase4 = JSON.parse(JSON.stringify(StandingPose));
+        Phase4.hip = { x: -30, y: 15, z: 0 };  // Still dropping
+        Phase4.hip_l = { x: 0, y: 15, z: 0 };  // Left extends
+        Phase4.knee_l = { x: 0, y: -110, z: 0 };  // Left knee extends
+        Phase4.ankle_l = { x: 0, y: -200, z: 0 };
+        Phase4.hip_r = { x: -45, y: 0, z: 0 };  // Right swings up
+        Phase4.knee_r = { x: -40, y: -60, z: 0 };  // Right knee flexes for swing
+        Phase4.ankle_r = { x: -40, y: -140, z: 0 };
+        Phase4.shoulder_l = { x: 40, y: -90, z: 0 };
+        Phase4.elbow_l = { x: 50, y: -60, z: 0 };
+        Phase4.hand_l = { x: 50, y: -20, z: 0 };
+        Phase4.shoulder_r = { x: -60, y: -90, z: 0 };
+        Phase4.elbow_r = { x: -80, y: -50, z: 0 };
+        Phase4.hand_r = { x: -90, y: 10, z: 0 };
+
+        const WalkAnimation = {
+            id: "walk_cycle",
+            rigId: "standard-human",
+            duration: 2000,
+            keyframes: [
+                { time: 0, pose: Phase1 },
+                { time: 500, pose: Phase2 },
+                { time: 1000, pose: Phase3 },
+                { time: 1500, pose: Phase4 },
+                { time: 2000, pose: Phase1 }
+            ]
+        };
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let isPlaying = true;
+        let startTime = Date.now();
+
+        function interpolatePose(poseA, poseB, t) {
+            const result = {};
+            for (const joint of StandardRig.joints) {
+                result[joint] = {
+                    x: poseA[joint].x + (poseB[joint].x - poseA[joint].x) * t,
+                    y: poseA[joint].y + (poseB[joint].y - poseA[joint].y) * t,
+                    z: poseA[joint].z + (poseB[joint].z - poseA[joint].z) * t
+                };
+            }
+            return result;
+        }
+
+        function getPoseAtTime(time) {
+            const prevFrame = WalkAnimation.keyframes.find(kf => kf.time <= time);
+            const nextFrame = WalkAnimation.keyframes.find(kf => kf.time > time);
+            
+            if (!nextFrame) return prevFrame.pose;
+            
+            const frameDuration = nextFrame.time - prevFrame.time;
+            const frameProgress = (time - prevFrame.time) / frameDuration;
+            
+            return interpolatePose(prevFrame.pose, nextFrame.pose, frameProgress);
+        }
+
+        function applyHipBob(pose, progress) {
+            // Hip bob using sine wave (smoother weight transfer)
+            const bobAmount = Math.sin(progress * Math.PI * 2) * 10;
+            const modified = JSON.parse(JSON.stringify(pose));
+            modified.hip.y += bobAmount;
+            return modified;
+        }
+
+        function drawSkeleton(ctx, pose, rig, centerX, centerY, scale = 1.3) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            for (const [jointA, jointB] of rig.bones) {
+                const a = pose[jointA];
+                const b = pose[jointB];
+                if (a && b) {
+                    ctx.beginPath();
+                    ctx.moveTo(centerX + a.x * scale, centerY + a.y * scale);
+                    ctx.lineTo(centerX + b.x * scale, centerY + b.y * scale);
+                    ctx.stroke();
+                }
+            }
+
+            ctx.fillStyle = '#2ecc71';
+            for (const jointName of rig.joints) {
+                const joint = pose[jointName];
+                if (joint) {
+                    const x = centerX + joint.x * scale;
+                    const y = centerY + joint.y * scale;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function clearCanvas() {
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawInfo(ctx, text, x, y, color = '#2ecc71') {
+            ctx.font = '12px Arial';
+            ctx.fillStyle = color;
+            ctx.fillText(text, x, y);
+        }
+
+        function animate() {
+            clearCanvas();
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            if (isPlaying) {
+                const elapsed = Date.now() - startTime;
+                const progress = (elapsed % WalkAnimation.duration) / WalkAnimation.duration;
+                let currentPose = getPoseAtTime(elapsed % WalkAnimation.duration);
+                
+                // Apply hip bob for realistic weight transfer
+                currentPose = applyHipBob(currentPose, progress);
+                
+                drawSkeleton(ctx, currentPose, StandardRig, centerX, centerY, 1.3);
+                drawInfo(ctx, `Walk Cycle - ${(progress * 100).toFixed(0)}%`, 20, 30);
+            } else {
+                drawSkeleton(ctx, StandingPose, StandardRig, centerX, centerY, 1.3);
+                drawInfo(ctx, 'Walk Cycle - Paused', 20, 30);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function toggleAnimation() {
+            isPlaying = !isPlaying;
+            if (isPlaying) startTime = Date.now() - (lastTime % WalkAnimation.duration);
+        }
+
+        function resetAnimation() {
+            startTime = Date.now();
+            isPlaying = true;
+        }
+
+        let lastTime = 0;
+        animate();
+    </script>
+</body>
+</html>

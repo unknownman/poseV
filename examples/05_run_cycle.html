@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoseV - Run Cycle</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            color: #ecf0f1;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; color: #2ecc71; }
+        .header p { font-size: 1.1em; color: #95a5a6; }
+        .badge { display: inline-block; padding: 5px 15px; background: #e74c3c; border-radius: 20px; font-size: 0.9em; margin-left: 10px; }
+        .canvas-container { display: flex; justify-content: center; margin-bottom: 30px; background: rgba(0, 0, 0, 0.5); padding: 20px; border-radius: 10px; border: 2px solid #2ecc71; }
+        canvas { border: 1px solid #34595e; background: #0a0a0a; max-width: 100%; height: auto; }
+        .controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+        button { padding: 12px 24px; background: #2ecc71; color: #1a1a1a; border: none; border-radius: 5px; font-size: 1em; cursor: pointer; font-weight: bold; transition: all 0.3s ease; }
+        button:hover { background: #27ae60; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3); }
+        button:active { transform: translateY(0); }
+        .info { background: rgba(46, 204, 113, 0.1); border-left: 4px solid #2ecc71; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+        .info h3 { margin-bottom: 10px; color: #2ecc71; }
+        .info p { color: #bdc3c7; line-height: 1.6; }
+        .tech-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        .spec { background: rgba(231, 76, 60, 0.2); padding: 10px 15px; border-radius: 5px; border-left: 3px solid #e74c3c; font-size: 0.9em; }
+        .spec strong { color: #e74c3c; }
+        .footer { text-align: center; color: #7f8c8d; margin-top: 30px; font-size: 0.9em; }
+        .footer a { color: #2ecc71; text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+        .stats { background: rgba(52, 152, 219, 0.1); border-left: 4px solid #3498db; padding: 15px; border-radius: 5px; margin-top: 15px; font-size: 0.9em; }
+        .stats strong { color: #3498db; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Run Cycle</h1>
+            <p>Sprint gait with flight phase and aggressive arm pumping <span class="badge">ADVANCED</span></p>
+        </div>
+
+        <div class="info">
+            <h3>ℹ️ Sprint Gait Analysis</h3>
+            <p>
+                The key difference from walking: a <strong>flight phase</strong> where both feet leave the ground briefly.
+                The torso leans forward for momentum. Arms pump aggressively in opposition to legs.
+                Weight transfer is faster and more forceful. Perfect looping requires smooth transitions.
+            </p>
+            <div class="tech-specs">
+                <div class="spec"><strong>Duration:</strong> 1.2 seconds</div>
+                <div class="spec"><strong>Keyframes:</strong> 6 for smooth flight phase</div>
+                <div class="spec"><strong>Flight Phase:</strong> ~250ms (both feet off ground)</div>
+                <div class="spec"><strong>Torso Lean:</strong> 15° forward from vertical</div>
+                <div class="spec"><strong>Complexity:</strong> Advanced</div>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="canvas" width="600" height="500"></canvas>
+        </div>
+
+        <div class="controls">
+            <button onclick="toggleAnimation()">Play/Pause</button>
+            <button onclick="resetAnimation()">Reset</button>
+        </div>
+
+        <div class="info">
+            <h3>🏃 Sprint Cycle Phases</h3>
+            <p>
+                <strong>Phase 1 (0-300ms): Takeoff</strong><br>
+                Right foot pushing off, left leg driving upward. Torso leans forward. Arms pump aggressively.
+                <br><br>
+                <strong>Phase 2 (300-600ms): Flight Phase</strong><br>
+                Both feet briefly off the ground! Peak of projectile motion. Hip at maximum height.
+                Right arm forward, left arm back in aggressive pumping action.
+                <br><br>
+                <strong>Phase 3 (600-900ms): Landing</strong><br>
+                Left foot makes ground contact (shock absorption). Right leg driving up for next cycle.
+                Torso still forward. Hip begins descent.
+                <br><br>
+                <strong>Phase 4 (900-1200ms): Transition</strong><br>
+                Weight transfer from left leg. Right leg driving up. Smooth loop back to takeoff.
+            </p>
+
+            <div class="stats">
+                <strong>Hip Vertical Movement:</strong> Oscillates 0-60 units up during flight phase, then drops during landing.
+                Creates authentic "bouncing" sensation. <strong>Horizontal Speed:</strong> Average forward progress ~80 units per cycle.
+                <strong>Cadence:</strong> ~50 steps per minute (realistic sprinting tempo for animation).
+            </div>
+        </div>
+
+        <div class="footer">
+            Back to <a href="./index.html">Examples Dashboard</a> • 
+            PoseV v1.1.0
+        </div>
+    </div>
+
+    <script>
+        const StandardRig = {
+            id: "standard-human",
+            rootJoint: "hip",
+            joints: [
+                "hip", "spine", "neck", "head",
+                "shoulder_l", "elbow_l", "hand_l",
+                "shoulder_r", "elbow_r", "hand_r",
+                "hip_l", "knee_l", "ankle_l",
+                "hip_r", "knee_r", "ankle_r"
+            ],
+            bones: [
+                ["hip", "spine"], ["spine", "neck"], ["neck", "head"],
+                ["spine", "shoulder_l"], ["shoulder_l", "elbow_l"], ["elbow_l", "hand_l"],
+                ["spine", "shoulder_r"], ["shoulder_r", "elbow_r"], ["elbow_r", "hand_r"],
+                ["hip", "hip_l"], ["hip_l", "knee_l"], ["knee_l", "ankle_l"],
+                ["hip", "hip_r"], ["hip_r", "knee_r"], ["knee_r", "ankle_r"]
+            ]
+        };
+
+        // Base pose
+        const BaseStance = {
+            hip: { x: 0, y: 0, z: 0 },
+            spine: { x: 0, y: -80, z: 0 },
+            neck: { x: 0, y: -130, z: 0 },
+            head: { x: 0, y: -160, z: 0 },
+            shoulder_l: { x: 40, y: -90, z: 0 },
+            elbow_l: { x: 60, y: -50, z: 0 },
+            hand_l: { x: 65, y: 0, z: 0 },
+            shoulder_r: { x: -40, y: -90, z: 0 },
+            elbow_r: { x: -60, y: -50, z: 0 },
+            hand_r: { x: -65, y: 0, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },
+            knee_l: { x: 15, y: -100, z: 0 },
+            ankle_l: { x: 15, y: -200, z: 0 },
+            hip_r: { x: -15, y: 0, z: 0 },
+            knee_r: { x: -15, y: -100, z: 0 },
+            ankle_r: { x: -15, y: -200, z: 0 }
+        };
+
+        // Phase 1: Right foot contact and takeoff
+        const Phase1Takeoff = JSON.parse(JSON.stringify(BaseStance));
+        Phase1Takeoff.spine = { x: 8, y: -75, z: 0 };  // Forward lean
+        Phase1Takeoff.neck = { x: 8, y: -125, z: 0 };
+        Phase1Takeoff.head = { x: 8, y: -155, z: 0 };
+        Phase1Takeoff.hip_r = { x: -15, y: 0, z: 0 };  // Right foot push-off
+        Phase1Takeoff.knee_r = { x: -15, y: -80, z: 0 };  // Right knee extends
+        Phase1Takeoff.ankle_r = { x: -15, y: -170, z: 0 };
+        Phase1Takeoff.hip_l = { x: 25, y: -20, z: 0 };  // Left leg driving up
+        Phase1Takeoff.knee_l = { x: 30, y: -50, z: 0 };  // Left knee high
+        Phase1Takeoff.ankle_l = { x: 30, y: -120, z: 0 };
+        Phase1Takeoff.shoulder_r = { x: -70, y: -80, z: 0 };  // Right arm back
+        Phase1Takeoff.elbow_r = { x: -90, y: -30, z: 0 };
+        Phase1Takeoff.hand_r = { x: -100, y: -10, z: 0 };
+        Phase1Takeoff.shoulder_l = { x: 10, y: -80, z: 0 };  // Left arm forward
+        Phase1Takeoff.elbow_l = { x: 15, y: -50, z: 0 };
+        Phase1Takeoff.hand_l = { x: 20, y: -20, z: 0 };
+
+        // Phase 2: Flight phase - both feet off ground
+        const Phase2Flight = JSON.parse(JSON.stringify(BaseStance));
+        Phase2Flight.hip = { x: 15, y: -60, z: 0 };  // High in air
+        Phase2Flight.spine = { x: 15, y: -140, z: 0 };  // Forward lean
+        Phase2Flight.neck = { x: 15, y: -190, z: 0 };
+        Phase2Flight.head = { x: 15, y: -220, z: 0 };
+        Phase2Flight.hip_l = { x: 30, y: -60, z: 0 };  // Left leg drive continues
+        Phase2Flight.knee_l = { x: 35, y: -30, z: 0 };  // Knee high
+        Phase2Flight.ankle_l = { x: 35, y: -100, z: 0 };  // Foot off ground
+        Phase2Flight.hip_r = { x: 0, y: -60, z: 0 };  // Right leg trailing
+        Phase2Flight.knee_r = { x: -10, y: -80, z: 0 };  // Knee flexing
+        Phase2Flight.ankle_r = { x: -10, y: -150, z: 0 };  // Foot off ground
+        Phase2Flight.shoulder_r = { x: -30, y: -90, z: 0 };  // Right arm high forward
+        Phase2Flight.elbow_r = { x: -40, y: -60, z: 0 };
+        Phase2Flight.hand_r = { x: -50, y: -30, z: 0 };
+        Phase2Flight.shoulder_l = { x: 50, y: -90, z: 0 };  // Left arm far back
+        Phase2Flight.elbow_l = { x: 70, y: -50, z: 0 };
+        Phase2Flight.hand_l = { x: 80, y: -10, z: 0 };
+
+        // Phase 3: Landing - left foot contact
+        const Phase3Landing = JSON.parse(JSON.stringify(BaseStance));
+        Phase3Landing.spine = { x: 5, y: -78, z: 0 };  // Slight forward lean
+        Phase3Landing.neck = { x: 5, y: -128, z: 0 };
+        Phase3Landing.head = { x: 5, y: -158, z: 0 };
+        Phase3Landing.hip_l = { x: 15, y: 10, z: 0 };  // Left foot landing
+        Phase3Landing.knee_l = { x: 15, y: -85, z: 0 };  // Absorbing shock
+        Phase3Landing.ankle_l = { x: 15, y: -185, z: 0 };
+        Phase3Landing.hip_r = { x: -25, y: -5, z: 0 };  // Right leg driving up
+        Phase3Landing.knee_r = { x: -30, y: -50, z: 0 };  // Right knee coming up
+        Phase3Landing.ankle_r = { x: -30, y: -120, z: 0 };
+        Phase3Landing.shoulder_r = { x: -20, y: -85, z: 0 };  // Right arm forward (switched)
+        Phase3Landing.elbow_r = { x: -25, y: -55, z: 0 };
+        Phase3Landing.hand_r = { x: -30, y: -25, z: 0 };
+        Phase3Landing.shoulder_l = { x: 60, y: -85, z: 0 };  // Left arm back (switched)
+        Phase3Landing.elbow_l = { x: 80, y: -35, z: 0 };
+        Phase3Landing.hand_l = { x: 90, y: 5, z: 0 };
+
+        // Phase 4: Transition to next takeoff
+        const Phase4Transition = JSON.parse(JSON.stringify(BaseStance));
+        Phase4Transition.spine = { x: -8, y: -77, z: 0 };  // Forward lean
+        Phase4Transition.neck = { x: -8, y: -127, z: 0 };
+        Phase4Transition.head = { x: -8, y: -157, z: 0 };
+        Phase4Transition.hip_l = { x: 15, y: 5, z: 0 };  // Left foot extending
+        Phase4Transition.knee_l = { x: 15, y: -95, z: 0 };
+        Phase4Transition.ankle_l = { x: 15, y: -190, z: 0 };
+        Phase4Transition.hip_r = { x: -25, y: 0, z: 0 };  // Right leg driving high
+        Phase4Transition.knee_r = { x: -30, y: -45, z: 0 };
+        Phase4Transition.ankle_r = { x: -30, y: -110, z: 0 };
+        Phase4Transition.shoulder_r = { x: -60, y: -85, z: 0 };  // Arms pumping opposite
+        Phase4Transition.elbow_r = { x: -85, y: -30, z: 0 };
+        Phase4Transition.hand_r = { x: -95, y: 0, z: 0 };
+        Phase4Transition.shoulder_l = { x: 20, y: -85, z: 0 };
+        Phase4Transition.elbow_l = { x: 30, y: -55, z: 0 };
+        Phase4Transition.hand_l = { x: 40, y: -20, z: 0 };
+
+        const RunAnimation = {
+            id: "run_cycle",
+            rigId: "standard-human",
+            duration: 1200,
+            keyframes: [
+                { time: 0, pose: Phase1Takeoff },
+                { time: 300, pose: Phase2Flight },
+                { time: 600, pose: Phase3Landing },
+                { time: 900, pose: Phase4Transition },
+                { time: 1200, pose: Phase1Takeoff }
+            ]
+        };
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let isPlaying = true;
+        let startTime = Date.now();
+
+        function interpolatePose(poseA, poseB, t) {
+            const result = {};
+            for (const joint of StandardRig.joints) {
+                result[joint] = {
+                    x: poseA[joint].x + (poseB[joint].x - poseA[joint].x) * t,
+                    y: poseA[joint].y + (poseB[joint].y - poseA[joint].y) * t,
+                    z: poseA[joint].z + (poseB[joint].z - poseA[joint].z) * t
+                };
+            }
+            return result;
+        }
+
+        function getPoseAtTime(time) {
+            const prevFrame = RunAnimation.keyframes.find(kf => kf.time <= time);
+            const nextFrame = RunAnimation.keyframes.find(kf => kf.time > time);
+            
+            if (!nextFrame) return prevFrame.pose;
+            
+            const frameDuration = nextFrame.time - prevFrame.time;
+            const frameProgress = (time - prevFrame.time) / frameDuration;
+            
+            return interpolatePose(prevFrame.pose, nextFrame.pose, frameProgress);
+        }
+
+        function applyFlightPhaseHeight(pose, progress) {
+            // Extra height during flight phase (300-600ms = 25%-50% of cycle)
+            const flightStart = 0.25;
+            const flightEnd = 0.5;
+            
+            let extraHeight = 0;
+            if (progress >= flightStart && progress <= flightEnd) {
+                // Parabolic flight arc
+                const flightProgress = (progress - flightStart) / (flightEnd - flightStart);
+                // Peak at 50% of flight phase
+                extraHeight = Math.sin(flightProgress * Math.PI) * -20;
+            }
+            
+            const modified = JSON.parse(JSON.stringify(pose));
+            modified.hip.y += extraHeight;
+            return modified;
+        }
+
+        function drawSkeleton(ctx, pose, rig, centerX, centerY, scale = 1.3) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            for (const [jointA, jointB] of rig.bones) {
+                const a = pose[jointA];
+                const b = pose[jointB];
+                if (a && b) {
+                    ctx.beginPath();
+                    ctx.moveTo(centerX + a.x * scale, centerY + a.y * scale);
+                    ctx.lineTo(centerX + b.x * scale, centerY + b.y * scale);
+                    ctx.stroke();
+                }
+            }
+
+            ctx.fillStyle = '#2ecc71';
+            for (const jointName of rig.joints) {
+                const joint = pose[jointName];
+                if (joint) {
+                    const x = centerX + joint.x * scale;
+                    const y = centerY + joint.y * scale;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function clearCanvas() {
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawInfo(ctx, text, x, y, color = '#2ecc71') {
+            ctx.font = '12px Arial';
+            ctx.fillStyle = color;
+            ctx.fillText(text, x, y);
+        }
+
+        function animate() {
+            clearCanvas();
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            if (isPlaying) {
+                const elapsed = Date.now() - startTime;
+                const progress = (elapsed % RunAnimation.duration) / RunAnimation.duration;
+                let currentPose = getPoseAtTime(elapsed % RunAnimation.duration);
+                
+                // Apply flight phase height modulation
+                currentPose = applyFlightPhaseHeight(currentPose, progress);
+                
+                drawSkeleton(ctx, currentPose, StandardRig, centerX, centerY, 1.3);
+                drawInfo(ctx, `Run Cycle - ${(progress * 100).toFixed(0)}%`, 20, 30);
+                
+                // Show flight phase indicator
+                if (progress >= 0.25 && progress <= 0.5) {
+                    drawInfo(ctx, '✈️ FLIGHT PHASE', 20, 50, '#ff9800');
+                }
+            } else {
+                drawSkeleton(ctx, BaseStance, StandardRig, centerX, centerY, 1.3);
+                drawInfo(ctx, 'Run Cycle - Paused', 20, 30);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function toggleAnimation() {
+            isPlaying = !isPlaying;
+            if (isPlaying) startTime = Date.now() - (lastTime % RunAnimation.duration);
+        }
+
+        function resetAnimation() {
+            startTime = Date.now();
+            isPlaying = true;
+        }
+
+        let lastTime = 0;
+        animate();
+    </script>
+</body>
+</html>

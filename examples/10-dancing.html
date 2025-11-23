@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoseV Examples - Dancing</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            color: #ecf0f1;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; color: #2ecc71; }
+        .header p { font-size: 1.1em; color: #95a5a6; }
+        .badge { display: inline-block; padding: 5px 15px; background: #e74c3c; border-radius: 20px; font-size: 0.9em; margin-left: 10px; }
+        .canvas-container { display: flex; justify-content: center; margin-bottom: 30px; background: rgba(0, 0, 0, 0.5); padding: 20px; border-radius: 10px; border: 2px solid #2ecc71; }
+        canvas { border: 1px solid #34595e; background: #0a0a0a; max-width: 100%; height: auto; }
+        .controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+        button { padding: 12px 24px; background: #2ecc71; color: #1a1a1a; border: none; border-radius: 5px; font-size: 1em; cursor: pointer; font-weight: bold; transition: all 0.3s ease; }
+        button:hover { background: #27ae60; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3); }
+        button:active { transform: translateY(0); }
+        .info { background: rgba(46, 204, 113, 0.1); border-left: 4px solid #2ecc71; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+        .info h3 { margin-bottom: 10px; color: #2ecc71; }
+        .info p { color: #bdc3c7; line-height: 1.6; }
+        .joints-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        .joint { background: rgba(231, 76, 60, 0.2); padding: 10px 15px; border-radius: 5px; border-left: 3px solid #e74c3c; font-size: 0.9em; }
+        .joint strong { color: #e74c3c; }
+        .footer { text-align: center; color: #7f8c8d; margin-top: 30px; font-size: 0.9em; }
+        .footer a { color: #2ecc71; text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Dancing</h1>
+            <p>Rhythmic full-body movement and expression <span class="badge">ADVANCED</span></p>
+        </div>
+
+        <div class="info">
+            <h3>ℹ️ About This Example</h3>
+            <p>
+                Dancing showcases the most complex and expressive full-body animation. It combines rhythmic hip movement, 
+                arm swinging, head motion, and coordinated stepping to create a smooth, flowing motion pattern.
+            </p>
+            <div class="joints-info">
+                <div class="joint"><strong>Skeleton:</strong> 15 joints</div>
+                <div class="joint"><strong>Duration:</strong> 4 seconds</div>
+                <div class="joint"><strong>Complexity:</strong> Advanced</div>
+                <div class="joint"><strong>Focus:</strong> Full-body rhythmic coordination</div>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="canvas" width="600" height="500"></canvas>
+        </div>
+
+        <div class="controls">
+            <button onclick="toggleAnimation()">Play/Pause</button>
+            <button onclick="resetAnimation()">Reset</button>
+        </div>
+
+        <div class="info">
+            <h3>🎬 Animation Details</h3>
+            <p>
+                <strong>Duration:</strong> 4 seconds (full beat cycle)<br>
+                <strong>Dance Elements:</strong><br>
+                • Hip swaying left and right<br>
+                • Arm swinging in counterbalance<br>
+                • Head bobbing to rhythm<br>
+                • Weight shifting between legs<br>
+                • Rhythmic stepping pattern
+            </p>
+        </div>
+
+        <div class="footer">
+            Back to <a href="./index.html">Examples Dashboard</a> • 
+            PoseV v1.1.0
+        </div>
+    </div>
+
+    <script>
+        const StandardRig = {
+            id: "standard-human",
+            rootJoint: "hip",
+            joints: [
+                "hip", "spine", "neck", "head",
+                "shoulder_l", "elbow_l", "hand_l",
+                "shoulder_r", "elbow_r", "hand_r",
+                "hip_l", "knee_l", "ankle_l",
+                "hip_r", "knee_r", "ankle_r"
+            ],
+            bones: [
+                ["hip", "spine"], ["spine", "neck"], ["neck", "head"],
+                ["spine", "shoulder_l"], ["shoulder_l", "elbow_l"], ["elbow_l", "hand_l"],
+                ["spine", "shoulder_r"], ["shoulder_r", "elbow_r"], ["elbow_r", "hand_r"],
+                ["hip", "hip_l"], ["hip_l", "knee_l"], ["knee_l", "ankle_l"],
+                ["hip", "hip_r"], ["hip_r", "knee_r"], ["knee_r", "ankle_r"]
+            ]
+        };
+
+        const StandingPose = {
+            hip: { x: 0, y: 0, z: 0 },
+            spine: { x: 0, y: -80, z: 0 },
+            neck: { x: 0, y: -130, z: 0 },
+            head: { x: 0, y: -160, z: 0 },
+            shoulder_l: { x: 40, y: -90, z: 0 },
+            elbow_l: { x: 60, y: -50, z: 0 },
+            hand_l: { x: 65, y: 0, z: 0 },
+            shoulder_r: { x: -40, y: -90, z: 0 },
+            elbow_r: { x: -60, y: -50, z: 0 },
+            hand_r: { x: -65, y: 0, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },
+            knee_l: { x: 15, y: -100, z: 0 },
+            ankle_l: { x: 15, y: -200, z: 0 },
+            hip_r: { x: -15, y: 0, z: 0 },
+            knee_r: { x: -15, y: -100, z: 0 },
+            ankle_r: { x: -15, y: -200, z: 0 }
+        };
+
+        // Hip left position
+        const DanceLeftPose = JSON.parse(JSON.stringify(StandingPose));
+        DanceLeftPose.hip = { x: -20, y: 10, z: 0 };
+        DanceLeftPose.spine = { x: -15, y: -80, z: 0 };
+        DanceLeftPose.neck = { x: -10, y: -130, z: 0 };
+        DanceLeftPose.head = { x: -5, y: -160, z: 0 };
+        DanceLeftPose.shoulder_l = { x: 20, y: -90, z: 0 };
+        DanceLeftPose.elbow_l = { x: 30, y: -30, z: 0 };
+        DanceLeftPose.hand_l = { x: 40, y: 30, z: 0 };
+        DanceLeftPose.shoulder_r = { x: -60, y: -90, z: 0 };
+        DanceLeftPose.elbow_r = { x: -80, y: -30, z: 0 };
+        DanceLeftPose.hand_r = { x: -90, y: 30, z: 0 };
+        DanceLeftPose.hip_l = { x: 0, y: 10, z: 0 };
+        DanceLeftPose.hip_r = { x: -35, y: 5, z: 0 };
+
+        // Hip right position
+        const DanceRightPose = JSON.parse(JSON.stringify(StandingPose));
+        DanceRightPose.hip = { x: 20, y: 10, z: 0 };
+        DanceRightPose.spine = { x: 15, y: -80, z: 0 };
+        DanceRightPose.neck = { x: 10, y: -130, z: 0 };
+        DanceRightPose.head = { x: 5, y: -160, z: 0 };
+        DanceRightPose.shoulder_l = { x: 60, y: -90, z: 0 };
+        DanceRightPose.elbow_l = { x: 80, y: -30, z: 0 };
+        DanceRightPose.hand_l = { x: 90, y: 30, z: 0 };
+        DanceRightPose.shoulder_r = { x: -20, y: -90, z: 0 };
+        DanceRightPose.elbow_r = { x: -30, y: -30, z: 0 };
+        DanceRightPose.hand_r = { x: -40, y: 30, z: 0 };
+        DanceRightPose.hip_l = { x: 35, y: 5, z: 0 };
+        DanceRightPose.hip_r = { x: 0, y: 10, z: 0 };
+
+        const DancingAnimation = {
+            id: "dancing",
+            rigId: "standard-human",
+            duration: 4000,
+            keyframes: [
+                { time: 0, pose: StandingPose },
+                { time: 500, pose: DanceLeftPose },
+                { time: 1000, pose: StandingPose },
+                { time: 1500, pose: DanceRightPose },
+                { time: 2000, pose: StandingPose },
+                { time: 2500, pose: DanceLeftPose },
+                { time: 3000, pose: StandingPose },
+                { time: 3500, pose: DanceRightPose },
+                { time: 4000, pose: StandingPose }
+            ]
+        };
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let isPlaying = true;
+        let startTime = Date.now();
+
+        function interpolatePose(poseA, poseB, t) {
+            const result = {};
+            for (const joint of StandardRig.joints) {
+                result[joint] = {
+                    x: poseA[joint].x + (poseB[joint].x - poseA[joint].x) * t,
+                    y: poseA[joint].y + (poseB[joint].y - poseA[joint].y) * t,
+                    z: poseA[joint].z + (poseB[joint].z - poseA[joint].z) * t
+                };
+            }
+            return result;
+        }
+
+        function getPoseAtTime(time) {
+            const prevFrame = DancingAnimation.keyframes.find(kf => kf.time <= time);
+            const nextFrame = DancingAnimation.keyframes.find(kf => kf.time > time);
+            
+            if (!nextFrame) return prevFrame.pose;
+            
+            const frameDuration = nextFrame.time - prevFrame.time;
+            const frameProgress = (time - prevFrame.time) / frameDuration;
+            
+            return interpolatePose(prevFrame.pose, nextFrame.pose, frameProgress);
+        }
+
+        function drawSkeleton(ctx, pose, rig, centerX, centerY, scale = 1.3) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            for (const [jointA, jointB] of rig.bones) {
+                const a = pose[jointA];
+                const b = pose[jointB];
+                if (a && b) {
+                    ctx.beginPath();
+                    ctx.moveTo(centerX + a.x * scale, centerY + a.y * scale);
+                    ctx.lineTo(centerX + b.x * scale, centerY + b.y * scale);
+                    ctx.stroke();
+                }
+            }
+
+            ctx.fillStyle = '#2ecc71';
+            for (const jointName of rig.joints) {
+                const joint = pose[jointName];
+                if (joint) {
+                    const x = centerX + joint.x * scale;
+                    const y = centerY + joint.y * scale;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function clearCanvas() {
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawInfo(ctx, text, x, y, color = '#2ecc71') {
+            ctx.font = '12px Arial';
+            ctx.fillStyle = color;
+            ctx.fillText(text, x, y);
+        }
+
+        function animate() {
+            clearCanvas();
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            if (isPlaying) {
+                const elapsed = Date.now() - startTime;
+                const progress = (elapsed % DancingAnimation.duration) / DancingAnimation.duration;
+                const currentPose = getPoseAtTime(elapsed % DancingAnimation.duration);
+                
+                drawSkeleton(ctx, currentPose, StandardRig, centerX, centerY, 1.3);
+                drawInfo(ctx, `Dancing - ${(progress * 100).toFixed(0)}%`, 20, 30);
+            } else {
+                drawSkeleton(ctx, StandingPose, StandardRig, centerX, centerY, 1.3);
+                drawInfo(ctx, 'Dancing - Paused', 20, 30);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function toggleAnimation() {
+            isPlaying = !isPlaying;
+            if (isPlaying) startTime = Date.now() - (lastTime % DancingAnimation.duration);
+        }
+
+        function resetAnimation() {
+            startTime = Date.now();
+            isPlaying = true;
+        }
+
+        let lastTime = 0;
+        animate();
+    </script>
+</body>
+</html>

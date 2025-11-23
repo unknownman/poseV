@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoseV - Turning</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            color: #ecf0f1;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; color: #e74c3c; }
+        .header p { font-size: 1.1em; color: #95a5a6; }
+        .badge { display: inline-block; padding: 5px 15px; background: #e74c3c; border-radius: 20px; font-size: 0.9em; margin-left: 10px; }
+        .canvas-container { display: flex; justify-content: center; margin-bottom: 30px; background: rgba(0, 0, 0, 0.5); padding: 20px; border-radius: 10px; border: 2px solid #e74c3c; }
+        canvas { border: 1px solid #34595e; background: #0a0a0a; max-width: 100%; height: auto; }
+        .controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+        button { padding: 12px 24px; background: #e74c3c; color: #fff; border: none; border-radius: 5px; font-size: 1em; cursor: pointer; font-weight: bold; transition: all 0.3s ease; }
+        button:hover { background: #c0392b; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3); }
+        .info { background: rgba(231, 76, 60, 0.1); border-left: 4px solid #e74c3c; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+        .info h3 { margin-bottom: 10px; color: #e74c3c; }
+        .info p { color: #bdc3c7; line-height: 1.6; }
+        .tech-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        .spec { background: rgba(231, 76, 60, 0.2); padding: 10px 15px; border-radius: 5px; border-left: 3px solid #e74c3c; font-size: 0.9em; }
+        .spec strong { color: #e74c3c; }
+        .footer { text-align: center; color: #7f8c8d; margin-top: 30px; font-size: 0.9em; }
+        .footer a { color: #e74c3c; text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+        .stats { background: rgba(231, 76, 60, 0.1); border-left: 4px solid #e74c3c; padding: 15px; border-radius: 5px; margin-top: 15px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Turning</h1>
+            <p>Body rotation with perspective foreshortening <span class="badge">INTERMEDIATE</span></p>
+        </div>
+
+        <div class="info">
+            <h3>ℹ️ Turning with 3D Perspective in 2D</h3>
+            <p>
+                This animation demonstrates rotational movement with a perspective trick: as the body turns 90 degrees,
+                the apparent shoulder width compresses, simulating 3D foreshortening in a 2D canvas. The skeleton rotates
+                smoothly while the FK engine adjusts shoulder offset dynamically.
+            </p>
+            <div class="tech-specs">
+                <div class="spec"><strong>Duration:</strong> 3 seconds</div>
+                <div class="spec"><strong>Rotation:</strong> 0° to 90° and back</div>
+                <div class="spec"><strong>Foreshortening:</strong> Shoulder width scales with cos(rotation)</div>
+                <div class="spec"><strong>FK Integration:</strong> Spine rotation drives all joints</div>
+                <div class="spec"><strong>Complexity:</strong> Intermediate</div>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="canvas" width="600" height="500"></canvas>
+        </div>
+
+        <div class="controls">
+            <button onclick="toggleAnimation()">Play/Pause</button>
+            <button onclick="resetAnimation()">Reset</button>
+        </div>
+
+        <div class="info">
+            <h3>🔄 Turning Phases</h3>
+            <p>
+                <strong>Phase 1 (0-33%): Forward Facing to Profile</strong> - Torso rotates 0° to 90°. Shoulders compress visually.
+                <br><br>
+                <strong>Phase 2 (33-66%): Profile to Back View</strong> - Torso continues rotating to 180°. Complete foreshortening.
+                <br><br>
+                <strong>Phase 3 (66-100%): Return to Front</strong> - Rotation returns from 180° to 0°. Shoulders expand again.
+            </p>
+
+            <div class="stats">
+                <strong>✓ Perspective Foreshortening:</strong> Shoulder offset = baseWidth × cos(rotationAngle). Creates illusion of depth.
+                <br><strong>✓ Smooth Torso Rotation:</strong> 180° total rotation demonstrates full 3D effect in 2D space.
+                <br><strong>✓ Joint Alignment:</strong> All bones follow spine rotation correctly using FK.
+                <br><strong>✓ Visual Depth:</strong> Watch how width changes as the figure turns side-to-side.
+            </div>
+        </div>
+
+        <div class="footer">
+            Back to <a href="./index.html">Examples Dashboard</a> • PoseV v1.1.0
+        </div>
+    </div>
+
+    <script src="./PoseFactory.js"></script>
+    <script>
+        const StandardRig = {
+            id: "standard-human",
+            rootJoint: "hip",
+            joints: [
+                "hip", "spine", "neck", "head",
+                "shoulder_l", "elbow_l", "hand_l",
+                "shoulder_r", "elbow_r", "hand_r",
+                "hip_l", "knee_l", "ankle_l",
+                "hip_r", "knee_r", "ankle_r"
+            ],
+            bones: [
+                ["hip", "spine"], ["spine", "neck"], ["neck", "head"],
+                ["spine", "shoulder_l"], ["shoulder_l", "elbow_l"], ["elbow_l", "hand_l"],
+                ["spine", "shoulder_r"], ["shoulder_r", "elbow_r"], ["elbow_r", "hand_r"],
+                ["hip", "hip_l"], ["hip_l", "knee_l"], ["knee_l", "ankle_l"],
+                ["hip", "hip_r"], ["hip_r", "knee_r"], ["knee_r", "ankle_r"]
+            ]
+        };
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let isPlaying = true;
+        let startTime = Date.now();
+        let lastElapsed = 0;
+        const factory = new PoseFactory();
+
+        function generateTurningPose(rotation) {
+            // rotation: 0-1 (0 = front, 0.5 = profile, 1 = back, then return)
+            // We'll handle 0-1 as 0° to 180°
+            let rotationDegrees;
+            if (rotation <= 0.5) {
+                rotationDegrees = rotation * 2 * 180;  // 0° to 180°
+            } else {
+                rotationDegrees = (1 - rotation) * 2 * 180;  // 180° back to 0°
+            }
+
+            // Generate pose with spine rotation
+            let pose = factory.calculatePose({
+                spineAngle: 0,
+                shoulderRotation: rotationDegrees,
+                shoulderAngle_l: 0,
+                shoulderAngle_r: 0
+            });
+
+            // Apply foreshortening effect: scale shoulder position by cos of rotation angle
+            const rad = rotationDegrees * Math.PI / 180;
+            const foreshortening = Math.cos(rad);  // Goes from 1 (front) to 0 (profile) to -1 (back) to 0 to 1
+
+            // Adjust shoulder positions for foreshortening
+            // Shoulders scale horizontally toward center
+            const centerSpine = pose.spine;
+            const shoulderWidth = 40 * Math.abs(foreshortening);  // Base shoulder width is 40
+
+            // Reposition shoulders based on foreshortening
+            pose.shoulder_l.x = centerSpine.x + Math.sign(foreshortening) * shoulderWidth;
+            pose.shoulder_r.x = centerSpine.x - Math.sign(foreshortening) * shoulderWidth;
+
+            // Also adjust elbows and hands proportionally
+            const elbow_scale = 0.85;
+            pose.elbow_l.x = centerSpine.x + Math.sign(foreshortening) * shoulderWidth * elbow_scale;
+            pose.elbow_r.x = centerSpine.x - Math.sign(foreshortening) * shoulderWidth * elbow_scale;
+
+            const hand_scale = 0.7;
+            pose.hand_l.x = centerSpine.x + Math.sign(foreshortening) * shoulderWidth * hand_scale;
+            pose.hand_r.x = centerSpine.x - Math.sign(foreshortening) * shoulderWidth * hand_scale;
+
+            return pose;
+        }
+
+        function drawSkeleton(ctx, pose, rig, centerX, centerY, scale = 1.3) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            for (const [jointA, jointB] of rig.bones) {
+                const a = pose[jointA];
+                const b = pose[jointB];
+                if (a && b) {
+                    ctx.beginPath();
+                    ctx.moveTo(centerX + a.x * scale, centerY + a.y * scale);
+                    ctx.lineTo(centerX + b.x * scale, centerY + b.y * scale);
+                    ctx.stroke();
+                }
+            }
+
+            ctx.fillStyle = '#e74c3c';
+            for (const jointName of rig.joints) {
+                const joint = pose[jointName];
+                if (joint) {
+                    const x = centerX + joint.x * scale;
+                    const y = centerY + joint.y * scale;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function clearCanvas() {
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawInfo(ctx, text, x, y, color = '#e74c3c') {
+            ctx.font = '12px Arial';
+            ctx.fillStyle = color;
+            ctx.fillText(text, x, y);
+        }
+
+        function animate() {
+            clearCanvas();
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            if (isPlaying) {
+                const elapsed = Date.now() - startTime;
+                lastElapsed = elapsed;
+                const progress = (elapsed % 3000) / 3000;
+                
+                const currentPose = generateTurningPose(progress);
+                drawSkeleton(ctx, currentPose, StandardRig, centerX, centerY, 1.3);
+                
+                // Calculate rotation angle for display
+                let rotationDegrees;
+                if (progress <= 0.5) {
+                    rotationDegrees = progress * 2 * 180;
+                } else {
+                    rotationDegrees = (1 - progress) * 2 * 180;
+                }
+                
+                drawInfo(ctx, `Turning - ${(progress * 100).toFixed(0)}% | Rotation: ${rotationDegrees.toFixed(0)}°`, 20, 30);
+            } else {
+                const currentPose = generateTurningPose(0);
+                drawSkeleton(ctx, currentPose, StandardRig, centerX, centerY, 1.3);
+                drawInfo(ctx, 'Turning - Paused', 20, 30);
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function toggleAnimation() {
+            isPlaying = !isPlaying;
+            if (isPlaying) startTime = Date.now() - (lastElapsed % 3000);
+        }
+
+        function resetAnimation() {
+            startTime = Date.now();
+            lastElapsed = 0;
+            isPlaying = true;
+        }
+
+        animate();
+    </script>
+</body>
+</html>

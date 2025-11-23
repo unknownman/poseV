@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoseV - Soccer Kick</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            color: #ecf0f1;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; color: #27ae60; }
+        .header p { font-size: 1.1em; color: #95a5a6; }
+        .badge { display: inline-block; padding: 5px 15px; background: #27ae60; border-radius: 20px; font-size: 0.9em; margin-left: 10px; }
+        .canvas-container { display: flex; justify-content: center; margin-bottom: 30px; background: rgba(0, 0, 0, 0.5); padding: 20px; border-radius: 10px; border: 2px solid #27ae60; }
+        canvas { border: 1px solid #34595e; background: #0a0a0a; max-width: 100%; height: auto; }
+        .controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+        button { padding: 12px 24px; background: #27ae60; color: #fff; border: none; border-radius: 5px; font-size: 1em; cursor: pointer; font-weight: bold; transition: all 0.3s ease; }
+        button:hover { background: #229954; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3); }
+        button:active { transform: translateY(0); }
+        .info { background: rgba(39, 174, 96, 0.1); border-left: 4px solid #27ae60; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+        .info h3 { margin-bottom: 10px; color: #27ae60; }
+        .info p { color: #bdc3c7; line-height: 1.6; }
+        .tech-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        .spec { background: rgba(39, 174, 96, 0.2); padding: 10px 15px; border-radius: 5px; border-left: 3px solid #27ae60; font-size: 0.9em; }
+        .spec strong { color: #27ae60; }
+        .footer { text-align: center; color: #7f8c8d; margin-top: 30px; font-size: 0.9em; }
+        .footer a { color: #27ae60; text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+        .stats { background: rgba(39, 174, 96, 0.1); border-left: 4px solid #27ae60; padding: 15px; border-radius: 5px; margin-top: 15px; font-size: 0.9em; }
+        .stats strong { color: #27ae60; }
+        .timing-note { display: inline-block; padding: 5px 12px; background: #27ae60; color: #fff; border-radius: 20px; font-size: 0.85em; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Soccer Kick</h1>
+            <p>Powerful swing kick with planted stance and counter-balancing arms <span class="badge">SPORTS</span></p>
+        </div>
+
+        <div class="info">
+            <h3>⚽ Soccer Kick Mechanics</h3>
+            <p>
+                The soccer kick demonstrates asymmetric athletic movement. The left leg remains planted and stable while
+                the right leg swings back (windup), then explosively through the ball. Counter-balancing is critical—as the
+                right leg swings, the left arm swings forward and the right arm swings backward to maintain balance and rotational control.
+                Watch the "hold" in the windup phase—this creates the whiplash effect when the kick is released.
+            </p>
+            <div class="tech-specs">
+                <div class="spec"><strong>Duration:</strong> 1.6 seconds</div>
+                <div class="spec"><strong>Keyframes:</strong> 5 phases</div>
+                <div class="spec"><strong>Range:</strong> Setup → Windup (Hold) → Impact → Follow-through → Recovery</div>
+                <div class="spec"><strong>Plant Foot:</strong> Left leg anchored</div>
+                <div class="spec"><strong>Kicking Leg:</strong> Right leg explosive swing</div>
+                <div class="spec"><strong>Complexity:</strong> Advanced</div>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="canvas" width="600" height="500"></canvas>
+        </div>
+
+        <div class="controls">
+            <button onclick="toggleAnimation()">Play/Pause</button>
+            <button onclick="resetAnimation()">Reset</button>
+        </div>
+
+        <div class="info">
+            <h3>🏃 Soccer Kick Phases</h3>
+            <p>
+                <strong>Phase 1 (0-300ms): Setup & Approach</strong><br>
+                Standing ready position. Left foot will be the plant foot. Right leg beginning to shift weight.
+                Arms in neutral position. Eyes focused on the ball target.
+                <br><br>
+                <strong>Phase 2 (300-700ms): Windup (HOLD)</strong><br>
+                Right leg swings backward in preparation for the kick. Left foot anchors firmly to the ground.
+                Arms begin counter-balancing: left arm forward, right arm backward. This phase is held briefly to build tension.
+                Weight is loaded on the left leg. The "hold" creates the whiplash effect.
+                <br><br>
+                <strong>Phase 3 (700-950ms): IMPACT (FAST)</strong><br>
+                ⚡ EXPLOSIVE RELEASE - Right leg swings through with maximum velocity. Hip rotates powerfully.
+                Left arm continues forward, right arm continues backward (opposite rotation). Left foot grips the ground.
+                Peak contact with the ball occurs at ~850ms.
+                <br><br>
+                <strong>Phase 4 (950-1300ms): Follow-through</strong><br>
+                Right leg continues its swing after impact. Torso rotates fully. Arms remain in opposition to maintain balance.
+                Momentum carries the kick through. Hip height adjusts to accommodate the leg swing. Left foot remains planted.
+                <br><br>
+                <strong>Phase 5 (1300-1600ms): Recovery & Reset</strong><br>
+                Right leg comes down after the swing. Body returns toward neutral position. Arms settle back.
+                Ready for the next movement. Left foot gradually releases the anchor position.
+            </p>
+
+            <div class="stats">
+                <strong>Plant Foot Stability:</strong> Left ankle stays fixed throughout (x, y unchanging in contact phase).
+                <br><strong>Kicking Leg Arc:</strong> Right leg swings 140°+ from rear position to full extension.
+                <br><strong>Counter-Balance Pattern:</strong> As right leg swings right, left arm swings left and right arm swings right (rotational balance).
+                <br><strong>Torso Rotation:</strong> ~45° rotation during impact phase for power generation.
+                <br><span class="timing-note">⚡ Impact phase (700-950ms) uses easeOut timing for whiplash effect</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            Back to <a href="./index.html">Examples Dashboard</a> • 
+            PoseV v1.1.0
+        </div>
+    </div>
+
+    <script>
+        const StandardRig = {
+            id: "standard-human",
+            rootJoint: "hip",
+            joints: [
+                "hip", "spine", "neck", "head",
+                "shoulder_l", "elbow_l", "hand_l",
+                "shoulder_r", "elbow_r", "hand_r",
+                "hip_l", "knee_l", "ankle_l",
+                "hip_r", "knee_r", "ankle_r"
+            ],
+            bones: [
+                ["hip", "spine"], ["spine", "neck"], ["neck", "head"],
+                ["spine", "shoulder_l"], ["shoulder_l", "elbow_l"], ["elbow_l", "hand_l"],
+                ["spine", "shoulder_r"], ["shoulder_r", "elbow_r"], ["elbow_r", "hand_r"],
+                ["hip", "hip_l"], ["hip_l", "knee_l"], ["knee_l", "ankle_l"],
+                ["hip", "hip_r"], ["hip_r", "knee_r"], ["knee_r", "ankle_r"]
+            ]
+        };
+
+        // Phase 1: Setup - ready position
+        const PhaseSetup = {
+            hip: { x: 0, y: 0, z: 0 },
+            spine: { x: 0, y: -80, z: 0 },
+            neck: { x: 0, y: -130, z: 0 },
+            head: { x: 0, y: -160, z: 0 },
+            shoulder_l: { x: 40, y: -80, z: 0 },
+            elbow_l: { x: 50, y: -50, z: 0 },
+            hand_l: { x: 60, y: -20, z: 0 },
+            shoulder_r: { x: -40, y: -80, z: 0 },
+            elbow_r: { x: -50, y: -50, z: 0 },
+            hand_r: { x: -60, y: -20, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },  // PLANT FOOT - LEFT (stays anchored)
+            knee_l: { x: 15, y: -100, z: 0 },
+            ankle_l: { x: 15, y: -200, z: 0 },
+            hip_r: { x: -15, y: 0, z: 0 },  // KICKING LEG - RIGHT
+            knee_r: { x: -15, y: -100, z: 0 },
+            ankle_r: { x: -15, y: -200, z: 0 }
+        };
+
+        // Phase 2: Windup - RIGHT LEG BACK, ARMS COUNTER-BALANCE
+        const PhaseWindup = {
+            hip: { x: 0, y: 0, z: 0 },
+            spine: { x: 20, y: -78, z: 0 },  // Torso rotation left
+            neck: { x: 20, y: -128, z: 0 },
+            head: { x: 20, y: -158, z: 0 },
+            shoulder_l: { x: 60, y: -80, z: 0 },  // LEFT ARM FORWARD (counter-balance)
+            elbow_l: { x: 75, y: -50, z: 0 },
+            hand_l: { x: 90, y: -20, z: 0 },
+            shoulder_r: { x: -60, y: -80, z: 0 },  // RIGHT ARM BACKWARD (counter-balance)
+            elbow_r: { x: -75, y: -50, z: 0 },
+            hand_r: { x: -90, y: -20, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },  // PLANT FOOT - STAYS ANCHORED
+            knee_l: { x: 15, y: -100, z: 0 },
+            ankle_l: { x: 15, y: -200, z: 0 },
+            hip_r: { x: -40, y: 0, z: 0 },  // RIGHT LEG SWINGS BACK
+            knee_r: { x: -60, y: -40, z: 0 },
+            ankle_r: { x: -80, y: 20, z: 0 }
+        };
+
+        // Phase 3: IMPACT - explosive kick through
+        const PhaseImpact = {
+            hip: { x: -10, y: 0, z: 0 },  // Hip rotates
+            spine: { x: -30, y: -80, z: 0 },  // Torso rotated right now
+            neck: { x: -30, y: -130, z: 0 },
+            head: { x: -30, y: -160, z: 0 },
+            shoulder_l: { x: 20, y: -80, z: 0 },  // LEFT ARM BACK (opposite)
+            elbow_l: { x: 10, y: -50, z: 0 },
+            hand_l: { x: 0, y: -20, z: 0 },
+            shoulder_r: { x: -20, y: -80, z: 0 },  // RIGHT ARM FORWARD (opposite)
+            elbow_r: { x: -10, y: -50, z: 0 },
+            hand_r: { x: 0, y: -20, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },  // PLANT FOOT - STILL ANCHORED
+            knee_l: { x: 15, y: -95, z: 0 },
+            ankle_l: { x: 15, y: -200, z: 0 },
+            hip_r: { x: 10, y: -20, z: 0 },  // RIGHT LEG SWINGS THROUGH (extended)
+            knee_r: { x: 35, y: -60, z: 0 },
+            ankle_r: { x: 60, y: -80, z: 0 }
+        };
+
+        // Phase 4: Follow-through
+        const PhaseFollowThrough = {
+            hip: { x: -15, y: 0, z: 0 },
+            spine: { x: -35, y: -80, z: 0 },  // Full rotation
+            neck: { x: -35, y: -130, z: 0 },
+            head: { x: -35, y: -160, z: 0 },
+            shoulder_l: { x: 10, y: -80, z: 0 },  // Left arm back
+            elbow_l: { x: 5, y: -60, z: 0 },
+            hand_l: { x: -5, y: -40, z: 0 },
+            shoulder_r: { x: -10, y: -80, z: 0 },  // Right arm forward
+            elbow_r: { x: 5, y: -60, z: 0 },
+            hand_r: { x: 15, y: -40, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },  // Plant foot still anchored
+            knee_l: { x: 15, y: -90, z: 0 },
+            ankle_l: { x: 15, y: -200, z: 0 },
+            hip_r: { x: 20, y: -10, z: 0 },  // Right leg still extended
+            knee_r: { x: 40, y: -50, z: 0 },
+            ankle_r: { x: 70, y: -70, z: 0 }
+        };
+
+        // Phase 5: Recovery - return to stance
+        const PhaseRecovery = {
+            hip: { x: 0, y: 0, z: 0 },
+            spine: { x: 0, y: -80, z: 0 },
+            neck: { x: 0, y: -130, z: 0 },
+            head: { x: 0, y: -160, z: 0 },
+            shoulder_l: { x: 40, y: -80, z: 0 },
+            elbow_l: { x: 50, y: -50, z: 0 },
+            hand_l: { x: 60, y: -20, z: 0 },
+            shoulder_r: { x: -40, y: -80, z: 0 },
+            elbow_r: { x: -50, y: -50, z: 0 },
+            hand_r: { x: -60, y: -20, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },
+            knee_l: { x: 15, y: -100, z: 0 },
+            ankle_l: { x: 15, y: -200, z: 0 },
+            hip_r: { x: -15, y: 0, z: 0 },
+            knee_r: { x: -15, y: -100, z: 0 },
+            ankle_r: { x: -15, y: -200, z: 0 }
+        };
+
+        const SoccerKickAnimation = {
+            id: "soccer_kick",
+            rigId: "standard-human",
+            duration: 1600,
+            keyframes: [
+                { time: 0, pose: PhaseSetup },
+                { time: 400, pose: PhaseWindup },
+                { time: 900, pose: PhaseImpact },
+                { time: 1250, pose: PhaseFollowThrough },
+                { time: 1600, pose: PhaseRecovery }
+            ]
+        };
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let isPlaying = true;
+        let startTime = Date.now();
+        let lastElapsed = 0;
+
+        function interpolatePose(poseA, poseB, t) {
+            const result = {};
+            for (const joint of StandardRig.joints) {
+                result[joint] = {
+                    x: poseA[joint].x + (poseB[joint].x - poseA[joint].x) * t,
+                    y: poseA[joint].y + (poseB[joint].y - poseA[joint].y) * t,
+                    z: poseA[joint].z + (poseB[joint].z - poseA[joint].z) * t
+                };
+            }
+            return result;
+        }
+
+        function getPoseAtTime(time) {
+            const prevFrame = SoccerKickAnimation.keyframes.find(kf => kf.time <= time);
+            const nextFrame = SoccerKickAnimation.keyframes.find(kf => kf.time > time);
+            
+            if (!nextFrame) return prevFrame.pose;
+            
+            const frameDuration = nextFrame.time - prevFrame.time;
+            let frameProgress = (time - prevFrame.time) / frameDuration;
+            
+            // Apply easeOut timing during impact phase (400-900ms)
+            // This creates the "whiplash" effect - slow start, fast finish
+            if (prevFrame.time >= 400 && prevFrame.time < 900) {
+                frameProgress = 1 - Math.pow(1 - frameProgress, 3);
+            }
+            
+            return interpolatePose(prevFrame.pose, nextFrame.pose, frameProgress);
+        }
+
+        function drawSkeleton(ctx, pose, rig, centerX, centerY, scale = 1.3, highlightKick = false) {
+            // Draw ball (imaginary, at foot position)
+            const ankleR = pose.ankle_r;
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(centerX + ankleR.x * scale + 15, centerY + ankleR.y * scale + 10, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#27ae60';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Draw bones
+            ctx.strokeStyle = highlightKick ? '#ff6b6b' : '#ffffff';
+            ctx.lineWidth = highlightKick ? 3 : 2;
+            
+            for (const [jointA, jointB] of rig.bones) {
+                const a = pose[jointA];
+                const b = pose[jointB];
+                if (a && b) {
+                    // Highlight right leg (kicking leg) and related muscles
+                    const isKickingLeg = (
+                        (jointA === 'hip' && jointB === 'hip_r') ||
+                        (jointA === 'hip_r' && jointB === 'knee_r') ||
+                        (jointA === 'knee_r' && jointB === 'ankle_r')
+                    );
+                    
+                    if (highlightKick && isKickingLeg) {
+                        ctx.strokeStyle = '#ff4444';
+                        ctx.lineWidth = 4;
+                    } else if (!highlightKick) {
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2;
+                    }
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(centerX + a.x * scale, centerY + a.y * scale);
+                    ctx.lineTo(centerX + b.x * scale, centerY + b.y * scale);
+                    ctx.stroke();
+                }
+            }
+
+            // Draw joints
+            ctx.fillStyle = highlightKick ? '#ff6b6b' : '#27ae60';
+            for (const jointName of rig.joints) {
+                const joint = pose[jointName];
+                if (joint) {
+                    const x = centerX + joint.x * scale;
+                    const y = centerY + joint.y * scale;
+                    ctx.beginPath();
+                    ctx.arc(x, y, highlightKick ? 5 : 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Highlight plant foot (left ankle) with special marker
+            if (!highlightKick) {
+                const ankleL = pose.ankle_l;
+                ctx.strokeStyle = '#1abc9c';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(centerX + ankleL.x * scale, centerY + ankleL.y * scale, 8, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function clearCanvas() {
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawInfo(ctx, text, x, y, color = '#27ae60', fontSize = 14) {
+            ctx.font = fontSize + 'px Arial';
+            ctx.fillStyle = color;
+            ctx.fillText(text, x, y);
+        }
+
+        function getPhaseLabel(progress) {
+            if (progress < 0.25) return "Setup";
+            if (progress < 0.563) return "Windup (Hold)";
+            if (progress < 0.781) return "IMPACT ⚡";
+            if (progress < 1.0) return "Follow-through";
+            return "Recovery";
+        }
+
+        function animate() {
+            clearCanvas();
+            
+            const centerX = canvas.width / 2 - 30;
+            const centerY = canvas.height / 2;
+            
+            if (isPlaying) {
+                const elapsed = Date.now() - startTime;
+                lastElapsed = elapsed;
+                const progress = (elapsed % SoccerKickAnimation.duration) / SoccerKickAnimation.duration;
+                const currentPose = getPoseAtTime(elapsed % SoccerKickAnimation.duration);
+                
+                // Highlight during impact (400-900ms = 25%-56%)
+                const shouldHighlight = progress >= 0.25 && progress <= 0.56;
+                
+                drawSkeleton(ctx, currentPose, StandardRig, centerX, centerY, 1.3, shouldHighlight);
+                
+                drawInfo(ctx, `Soccer Kick - ${(progress * 100).toFixed(0)}%`, 20, 30);
+                drawInfo(ctx, `Phase: ${getPhaseLabel(progress)}`, 20, 50, '#27ae60', 12);
+                drawInfo(ctx, `Plant Foot: Left (Cyan) | Kicking: Right`, 20, 70, '#1abc9c', 11);
+                
+                if (shouldHighlight) {
+                    drawInfo(ctx, '⚡ WHIPLASH RELEASE (easeOut)', 20, 90, '#ff4444', 13);
+                }
+            } else {
+                drawSkeleton(ctx, PhaseSetup, StandardRig, centerX, centerY, 1.3, false);
+                drawInfo(ctx, 'Soccer Kick - Paused', 20, 30);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function toggleAnimation() {
+            isPlaying = !isPlaying;
+            if (isPlaying) startTime = Date.now() - (lastElapsed % SoccerKickAnimation.duration);
+        }
+
+        function resetAnimation() {
+            startTime = Date.now();
+            lastElapsed = 0;
+            isPlaying = true;
+        }
+
+        animate();
+    </script>
+</body>
+</html>

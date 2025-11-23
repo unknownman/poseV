@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoseV - Quick Start Tutorial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            color: #ecf0f1;
+            line-height: 1.8;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+            background: rgba(46, 204, 113, 0.1);
+            border-radius: 8px;
+            border: 2px solid #2ecc71;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            color: #2ecc71;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        header p {
+            color: #95a5a6;
+            font-size: 1.1em;
+        }
+
+        .section {
+            background: rgba(45, 45, 45, 0.8);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #2ecc71;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 2px solid #2ecc71;
+            padding-bottom: 10px;
+        }
+
+        .section h3 {
+            color: #3498db;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .step {
+            background: rgba(52, 152, 219, 0.1);
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .step strong {
+            color: #3498db;
+        }
+
+        code {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: 'Courier New', monospace;
+            color: #2ecc71;
+            font-size: 0.95em;
+        }
+
+        pre {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 15px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #2ecc71;
+        }
+
+        .canvas-demo {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #2ecc71;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        canvas {
+            border: 1px solid #34595e;
+            background: #0a0a0a;
+            max-width: 100%;
+            margin: 10px auto;
+            display: block;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #2ecc71;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+        }
+
+        .note {
+            background: rgba(241, 196, 15, 0.1);
+            border-left: 4px solid #f1c40f;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+
+        .note strong {
+            color: #f1c40f;
+        }
+
+        .highlight {
+            background: rgba(231, 76, 60, 0.1);
+            border-left: 4px solid #e74c3c;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+
+        .highlight strong {
+            color: #e74c3c;
+        }
+
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        a {
+            color: #2ecc71;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            color: #7f8c8d;
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 1px solid #333;
+        }
+
+        .footer a {
+            color: #2ecc71;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: rgba(52, 152, 219, 0.1);
+            border: 1px solid #3498db;
+            border-radius: 6px;
+            padding: 20px;
+        }
+
+        .card h4 {
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 PoseV Quick Start</h1>
+            <p>Learn biomechanical animation in 5 minutes</p>
+        </header>
+
+        <!-- Section 1: What is PoseV -->
+        <div class="section">
+            <h2>What is PoseV?</h2>
+            <p>
+                PoseV is a lightweight, powerful biomechanical animation engine that lets you create and render 
+                human skeletal animations using JavaScript. It's perfect for:
+            </p>
+            <ul>
+                <li><strong>Learning</strong> biomechanical concepts</li>
+                <li><strong>Prototyping</strong> animation ideas</li>
+                <li><strong>Building</strong> interactive applications</li>
+                <li><strong>Visualizing</strong> motion data</li>
+            </ul>
+
+            <h3>Key Features</h3>
+            <div class="grid">
+                <div class="card">
+                    <h4>📐 15-Joint Skeleton</h4>
+                    <p>Realistic human skeleton with accurate joint placement</p>
+                </div>
+                <div class="card">
+                    <h4>🎬 Keyframe Animation</h4>
+                    <p>Smooth interpolation between poses</p>
+                </div>
+                <div class="card">
+                    <h4>🎨 Canvas Rendering</h4>
+                    <p>Real-time visualization with 60 FPS capability</p>
+                </div>
+                <div class="card">
+                    <h4>📦 No Dependencies</h4>
+                    <p>Pure JavaScript, works in any modern browser</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Installation -->
+        <div class="section">
+            <h2>Installation</h2>
+            <p>Include the UMD bundle in your HTML:</p>
+            <pre>&lt;script src="./dist/posev.umd.js"&gt;&lt;/script&gt;</pre>
+
+            <div class="note">
+                <strong>📌 Note:</strong> The bundle is already built and ready to use. 
+                No additional setup required!
+            </div>
+        </div>
+
+        <!-- Section 3: Basic Concept -->
+        <div class="section">
+            <h2>Basic Concept: Poses & Keyframes</h2>
+
+            <h3>1. What is a Pose?</h3>
+            <p>
+                A pose is a snapshot of all joint positions at a specific moment in time. 
+                Each joint has x, y, z coordinates:
+            </p>
+            <pre>const StandingPose = {
+    hip: { x: 0, y: 0, z: 0 },
+    spine: { x: 0, y: -80, z: 0 },
+    neck: { x: 0, y: -130, z: 0 },
+    // ... more joints
+};</pre>
+
+            <h3>2. What is a Keyframe?</h3>
+            <p>
+                A keyframe combines a time value with a pose. Animations are built from keyframes:
+            </p>
+            <pre>const SquatAnimation = {
+    duration: 2000,  // 2 seconds
+    keyframes: [
+        { time: 0, pose: StandingPose },
+        { time: 1000, pose: SquatPose },
+        { time: 2000, pose: StandingPose }
+    ]
+};</pre>
+
+            <h3>3. Interpolation</h3>
+            <p>
+                PoseV automatically interpolates between keyframes for smooth motion. 
+                At time 500ms, you get a pose halfway between standing and squatting.
+            </p>
+        </div>
+
+        <!-- Section 4: Live Demo -->
+        <div class="section">
+            <h2>Live Demo: Simple Animation</h2>
+            <p>Try this interactive squat animation:</p>
+
+            <div class="canvas-demo">
+                <canvas id="demoCanvas" width="600" height="500"></canvas>
+                <div class="controls">
+                    <button onclick="toggleAnimation()">Play/Pause</button>
+                    <button onclick="resetAnimation()">Reset</button>
+                </div>
+            </div>
+
+            <div class="highlight">
+                <strong>💡 What you're seeing:</strong> A skeleton performing a squat motion. 
+                The white lines are bones, green circles are joints. Click "Play" to animate!
+            </div>
+        </div>
+
+        <!-- Section 5: Create Your Own -->
+        <div class="section">
+            <h2>Create Your Own Animation</h2>
+
+            <div class="step">
+                <strong>Step 1: Define Your Rig (Skeleton)</strong>
+                <p>Create a skeleton structure with 15 joints and 16 bones:</p>
+                <pre>const MyRig = {
+    joints: ["hip", "spine", "neck", "head", ...],
+    bones: [
+        ["hip", "spine"],
+        ["spine", "neck"],
+        // ... bone connections
+    ]
+};</pre>
+            </div>
+
+            <div class="step">
+                <strong>Step 2: Create Poses</strong>
+                <p>Define at least 2 poses (start and end). You can also define intermediate poses:</p>
+                <pre>const Pose1 = { hip: { x: 0, y: 0, z: 0 }, ... };
+const Pose2 = { hip: { x: 0, y: 50, z: 0 }, ... };</pre>
+            </div>
+
+            <div class="step">
+                <strong>Step 3: Build Keyframes</strong>
+                <p>Combine poses with time values:</p>
+                <pre>const MyAnimation = {
+    rigId: "my-rig",
+    duration: 1000,
+    keyframes: [
+        { time: 0, pose: Pose1 },
+        { time: 500, pose: Pose2 },
+        { time: 1000, pose: Pose1 }
+    ]
+};</pre>
+            </div>
+
+            <div class="step">
+                <strong>Step 4: Render to Canvas</strong>
+                <p>Use HTML5 Canvas to draw the skeleton:</p>
+                <pre>const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+// Draw bones and joints
+rig.bones.forEach(([from, to]) => {
+    ctx.moveTo(pose[from].x, pose[from].y);
+    ctx.lineTo(pose[to].x, pose[to].y);
+    ctx.stroke();
+});</pre>
+            </div>
+        </div>
+
+        <!-- Section 6: All Available Examples -->
+        <div class="section">
+            <h2>📚 All Available Examples</h2>
+
+            <h3>Basic Movements (01-04)</h3>
+            <div class="grid">
+                <div class="card">
+                    <h4>01 - Standing Pose</h4>
+                    <p>Foundation pose with neutral stance. <a href="./01-standing-pose.html">View →</a></p>
+                </div>
+                <div class="card">
+                    <h4>02 - Walking</h4>
+                    <p>Natural gait cycle with weight transfer. <a href="./02-walking.html">View →</a></p>
+                </div>
+                <div class="card">
+                    <h4>03 - Squat</h4>
+                    <p>Lower body strength movement. <a href="./03-squat.html">View →</a></p>
+                </div>
+                <div class="card">
+                    <h4>04 - Jumping</h4>
+                    <p>Explosive vertical movement. <a href="./04-jumping.html">View →</a></p>
+                </div>
+            </div>
+
+            <h3>Intermediate Movements (05-08)</h3>
+            <div class="grid">
+                <div class="card">
+                    <h4>05 - Reaching</h4>
+                    <p>Upper body extension and reach. <a href="./05-reaching.html">View →</a></p>
+                </div>
+                <div class="card">
+                    <h4>06 - Throwing</h4>
+                    <p>Full-body throwing mechanics. <a href="./06-throwing.html">View →</a></p>
+                </div>
+                <div class="card">
+                    <h4>07 - Bending</h4>
+                    <p>Flexibility and spinal flexion. <a href="./07-bending.html">View →</a></p>
+                </div>
+                <div class="card">
+                    <h4>08 - Turning</h4>
+                    <p>Rotational movements with balance. <a href="./08-turning.html">View →</a></p>
+                </div>
+            </div>
+
+            <h3>Advanced Movements (09-10)</h3>
+            <div class="grid">
+                <div class="card">
+                    <h4>09 - Climbing</h4>
+                    <p>Complex climbing mechanics. <a href="./09-climbing.html">View →</a></p>
+                </div>
+                <div class="card">
+                    <h4>10 - Dancing</h4>
+                    <p>Rhythmic movement patterns. <a href="./10-dancing.html">View →</a></p>
+                </div>
+            </div>
+
+            <h3>Advanced Locomotion Cycles</h3>
+            <div class="grid">
+                <div class="card">
+                    <h4>04 Walk Cycle</h4>
+                    <p>Advanced gait with 4 phases and hip bob. <a href="./04_walk_cycle.html">View →</a></p>
+                </div>
+                <div class="card">
+                    <h4>05 Run Cycle</h4>
+                    <p>Sprint mechanics with flight phase. <a href="./05_run_cycle.html">View →</a></p>
+                </div>
+            </div>
+
+            <h3>Strength Training</h3>
+            <div class="grid">
+                <div class="card">
+                    <h4>06 Deadlift</h4>
+                    <p>Hip hinge with straight back mechanics. <a href="./06_deadlift.html">View →</a></p>
+                </div>
+                <div class="card">
+                    <h4>07 Burpee</h4>
+                    <p>Complex 6-phase full-body exercise. <a href="./07_burpee.html">View →</a></p>
+                </div>
+            </div>
+
+            <h3>Sports Mechanics</h3>
+            <div class="grid">
+                <div class="card">
+                    <h4>08 Tennis Serve</h4>
+                    <p>Asymmetric high-speed strike with whiplash. <a href="./08_tennis_serve.html">View →</a></p>
+                </div>
+                <div class="card">
+                    <h4>09 Soccer Kick</h4>
+                    <p>Plant foot with counter-balancing swing. <a href="./09_soccer_kick.html">View →</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 7: Next Steps -->
+        <div class="section">
+            <h2>Next Steps</h2>
+
+            <h3>📚 Learn More</h3>
+            <ul>
+                <li>
+                    <strong>View Examples:</strong> 
+                    Check out the <a href="./index.html">Examples Dashboard</a> for all animations
+                </li>
+                <li>
+                    <strong>Study Reference:</strong> 
+                    Read <a href="./STANDARD_RIG_REFERENCE.js">StandardRig Reference</a> for helper functions
+                </li>
+                <li>
+                    <strong>Read Docs:</strong> 
+                    See <a href="./README.md">Full Documentation</a> for detailed API reference
+                </li>
+            </ul>
+
+            <h3>🎯 Practice Exercises</h3>
+            <ul>
+                <li>Modify a pose joint (e.g., raise an arm)</li>
+                <li>Add a new keyframe to an animation</li>
+                <li>Change animation duration</li>
+                <li>Create a new movement from scratch</li>
+            </ul>
+
+            <h3>🚀 Build Something</h3>
+            <ul>
+                <li>Combine multiple animations</li>
+                <li>Add sound synchronization</li>
+                <li>Create interactive controls</li>
+                <li>Export animations for games</li>
+            </ul>
+        </div>
+
+        <!-- Section 8: API Reference -->
+        <div class="section">
+            <h2>Quick API Reference</h2>
+
+            <h3>Pose Object</h3>
+            <pre>{
+    jointName: { x: number, y: number, z: number },
+    // ... repeat for all 15 joints
+}</pre>
+
+            <h3>Keyframe Object</h3>
+            <pre>{
+    time: number,      // milliseconds
+    pose: PoseObject
+}</pre>
+
+            <h3>Animation Object</h3>
+            <pre>{
+    id: string,
+    rigId: string,
+    duration: number,  // milliseconds
+    keyframes: Keyframe[]
+}</pre>
+
+            <h3>Helper Functions</h3>
+            <ul>
+                <li><code>interpolatePose(poseA, poseB, t)</code> - Blend two poses (t: 0-1)</li>
+                <li><code>getPoseAtTime(time)</code> - Get interpolated pose at animation time</li>
+                <li><code>drawSkeleton(ctx, pose, rig, x, y, scale)</code> - Render skeleton to canvas</li>
+            </ul>
+        </div>
+
+        <!-- Section 9: Tips & Tricks -->
+        <div class="section">
+            <h2>Tips & Tricks</h2>
+
+            <h3>💡 Performance Tips</h3>
+            <ul>
+                <li>Use 60 FPS for smooth motion (requestAnimationFrame)</li>
+                <li>Batch keyframes (fewer = faster)</li>
+                <li>Scale canvas appropriately for target device</li>
+            </ul>
+
+            <h3>🎨 Animation Tips</h3>
+            <ul>
+                <li>Use symmetry for natural movement (left/right limbs)</li>
+                <li>Add easing functions for realistic motion curves</li>
+                <li>Test with both fast and slow playback speeds</li>
+            </ul>
+
+            <h3>🔧 Debugging Tips</h3>
+            <ul>
+                <li>Draw joint labels to verify positions</li>
+                <li>Use console.log to inspect pose data</li>
+                <li>Test single keyframes before complex sequences</li>
+            </ul>
+        </div>
+
+        <div class="footer">
+            <p>PoseV v1.1.0 • <a href="https://www.npmjs.com/package/posev">View on npm</a></p>
+            <p><a href="./index.html">Back to Examples Dashboard</a></p>
+        </div>
+    </div>
+
+    <!-- Demo Script -->
+    <script>
+        // Demo animation
+        const DemoRig = {
+            joints: [
+                "hip", "spine", "neck", "head",
+                "shoulder_l", "elbow_l", "hand_l",
+                "shoulder_r", "elbow_r", "hand_r",
+                "hip_l", "knee_l", "ankle_l",
+                "hip_r", "knee_r", "ankle_r"
+            ],
+            bones: [
+                ["hip", "spine"], ["spine", "neck"], ["neck", "head"],
+                ["spine", "shoulder_l"], ["shoulder_l", "elbow_l"], ["elbow_l", "hand_l"],
+                ["spine", "shoulder_r"], ["shoulder_r", "elbow_r"], ["elbow_r", "hand_r"],
+                ["hip", "hip_l"], ["hip_l", "knee_l"], ["knee_l", "ankle_l"],
+                ["hip", "hip_r"], ["hip_r", "knee_r"], ["knee_r", "ankle_r"]
+            ]
+        };
+
+        const StandingPose = {
+            hip: { x: 0, y: 0, z: 0 },
+            spine: { x: 0, y: -80, z: 0 },
+            neck: { x: 0, y: -130, z: 0 },
+            head: { x: 0, y: -160, z: 0 },
+            shoulder_l: { x: 40, y: -90, z: 0 },
+            elbow_l: { x: 60, y: -50, z: 0 },
+            hand_l: { x: 65, y: 0, z: 0 },
+            shoulder_r: { x: -40, y: -90, z: 0 },
+            elbow_r: { x: -60, y: -50, z: 0 },
+            hand_r: { x: -65, y: 0, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },
+            knee_l: { x: 15, y: -100, z: 0 },
+            ankle_l: { x: 15, y: -200, z: 0 },
+            hip_r: { x: -15, y: 0, z: 0 },
+            knee_r: { x: -15, y: -100, z: 0 },
+            ankle_r: { x: -15, y: -200, z: 0 }
+        };
+
+        const SquatPose = JSON.parse(JSON.stringify(StandingPose));
+        SquatPose.hip = { x: 0, y: 60, z: 0 };
+        SquatPose.spine = { x: 0, y: 0, z: 0 };
+        SquatPose.neck = { x: 0, y: -50, z: 0 };
+        SquatPose.head = { x: 0, y: -80, z: 0 };
+        SquatPose.hip_l = { x: 15, y: 60, z: 0 };
+        SquatPose.knee_l = { x: 15, y: -20, z: 0 };
+        SquatPose.ankle_l = { x: 15, y: -100, z: 0 };
+        SquatPose.hip_r = { x: -15, y: 60, z: 0 };
+        SquatPose.knee_r = { x: -15, y: -20, z: 0 };
+        SquatPose.ankle_r = { x: -15, y: -100, z: 0 };
+
+        const canvas = document.getElementById('demoCanvas');
+        const ctx = canvas.getContext('2d');
+        let isPlaying = true;
+        let startTime = Date.now();
+
+        function interpolatePose(poseA, poseB, t) {
+            const result = {};
+            for (const joint of DemoRig.joints) {
+                result[joint] = {
+                    x: poseA[joint].x + (poseB[joint].x - poseA[joint].x) * t,
+                    y: poseA[joint].y + (poseB[joint].y - poseA[joint].y) * t,
+                    z: poseA[joint].z + (poseB[joint].z - poseA[joint].z) * t
+                };
+            }
+            return result;
+        }
+
+        function getPoseAtTime(time) {
+            const progress = (time % 2000) / 2000;
+            if (progress < 0.5) {
+                return interpolatePose(StandingPose, SquatPose, progress * 2);
+            } else {
+                return interpolatePose(SquatPose, StandingPose, (progress - 0.5) * 2);
+            }
+        }
+
+        function drawSkeleton(pose) {
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const scale = 1.3;
+
+            // Draw bones
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            for (const [from, to] of DemoRig.bones) {
+                const a = pose[from];
+                const b = pose[to];
+                ctx.beginPath();
+                ctx.moveTo(centerX + a.x * scale, centerY + a.y * scale);
+                ctx.lineTo(centerX + b.x * scale, centerY + b.y * scale);
+                ctx.stroke();
+            }
+
+            // Draw joints
+            ctx.fillStyle = '#2ecc71';
+            for (const joint of DemoRig.joints) {
+                const j = pose[joint];
+                ctx.beginPath();
+                ctx.arc(centerX + j.x * scale, centerY + j.y * scale, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate() {
+            if (isPlaying) {
+                const elapsed = Date.now() - startTime;
+                const pose = getPoseAtTime(elapsed);
+                drawSkeleton(pose);
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function toggleAnimation() {
+            if (!isPlaying) {
+                startTime = Date.now() - (lastTime % 2000);
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function resetAnimation() {
+            startTime = Date.now();
+            isPlaying = true;
+        }
+
+        let lastTime = 0;
+        animate();
+    </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "total": {
+    "raw": 786240,
+    "gzipped": 175656
+  },
+  "files": [
+    {
+      "file": "posev.esm.js",
+      "raw": 218218,
+      "gzipped": 47991,
+      "limit": 51200,
+      "ratio": "78.0",
+      "check": {
+        "percent": "93.7",
+        "status": "✓",
+        "exceeded": false
+      }
+    },
+    {
+      "file": "posev.cjs.js",
+      "raw": 224707,
+      "gzipped": 49322,
+      "limit": 56320,
+      "ratio": "78.1",
+      "check": {
+        "percent": "87.6",
+        "status": "✓",
+        "exceeded": false
+      }
+    },
+    {
+      "file": "posev.umd.js",
+      "raw": 254216,
+      "gzipped": 50729,
+      "limit": 61440,
+      "ratio": "80.0",
+      "check": {
+        "percent": "82.6",
+        "status": "✓",
+        "exceeded": false
+      }
+    },
+    {
+      "file": "posev.umd.min.js",
+      "raw": 89099,
+      "gzipped": 27614,
+      "limit": 46080,
+      "ratio": "69.0",
+      "check": {
+        "percent": "59.9",
+        "status": "✓",
+        "exceeded": false
+      }
+    }
+  ],
+  "exceeded": []
+}

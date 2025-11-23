@@ -1,0 +1,130 @@
+{
+  "name": "posev",
+  "version": "1.1.0",
+  "description": "Professional-grade, framework-agnostic biomechanical animation SDK for sports analytics, rehabilitation apps, and motion capture systems",
+  "homepage": "https://github.com/posev/posev#readme",
+  "bugs": {
+    "url": "https://github.com/posev/posev/issues",
+    "email": "support@posev.dev"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "PoseV Contributors",
+    "email": "dev@posev.dev",
+    "url": "https://github.com/posev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/posev/posev.git",
+    "directory": "."
+  },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/posev"
+  },
+  "keywords": [
+    "biomechanical",
+    "animation",
+    "skeletal",
+    "rig",
+    "motion",
+    "motion-capture",
+    "mocap",
+    "sports-tech",
+    "health",
+    "rehabilitation",
+    "kinematics",
+    "animation-engine",
+    "skeletal-animation",
+    "3d-animation"
+  ],
+  "type": "module",
+  "main": "./dist/posev.cjs.js",
+  "module": "./dist/posev.esm.js",
+  "types": "./dist/posev.esm.d.ts",
+  "typesVersions": {
+    ">=4.0": {
+      "*": [
+        "./dist/posev.esm.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/posev.esm.d.ts",
+      "import": {
+        "types": "./dist/posev.esm.d.ts",
+        "default": "./dist/posev.esm.js"
+      },
+      "require": {
+        "types": "./dist/posev.esm.d.ts",
+        "default": "./dist/posev.cjs.js"
+      },
+      "default": "./dist/posev.esm.js"
+    },
+    "./umd": {
+      "types": "./dist/posev.esm.d.ts",
+      "default": "./dist/posev.umd.js"
+    },
+    "./umd/min": {
+      "types": "./dist/posev.esm.d.ts",
+      "default": "./dist/posev.umd.min.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "rollup -c",
+    "build:watch": "rollup -c --watch",
+    "build:types": "tsc --noEmit --declaration --emitDeclarationOnly",
+    "dev": "rollup -c --watch",
+    "test": "vitest run",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest --watch",
+    "lint": "eslint src --ext .ts,.tsx",
+    "lint:fix": "eslint src --ext .ts,.tsx --fix",
+    "format": "prettier --write \"src/**/*.{ts,tsx,json}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,json}\"",
+    "type-check": "tsc --noEmit",
+    "bundle:analyze": "node scripts/analyze-bundle.mjs",
+    "bundle:check": "npm run build && npm run bundle:analyze",
+    "size:check": "npm run bundle:check",
+    "dist:stats": "node scripts/dist-stats.mjs",
+    "docs:build": "echo 'Documentation build placeholder'",
+    "release:check": "npm run lint && npm run type-check && npm run test",
+    "release:build": "npm ci && npm run release:check && npm run build",
+    "prepublishOnly": "npm run release:build && npm run lint",
+    "prepack": "npm run build",
+    "postpack": "npm run dist:stats"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "sideEffects": false,
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "^15.2.3",
+    "@rollup/plugin-terser": "^0.4.4",
+    "@rollup/plugin-typescript": "^11.1.6",
+    "@types/node": "^20.10.6",
+    "@typescript-eslint/eslint-plugin": "^6.17.0",
+    "@typescript-eslint/parser": "^6.17.0",
+    "@vitest/ui": "^1.1.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.1.1",
+    "rollup": "^4.9.4",
+    "tslib": "^2.8.1",
+    "typescript": "^5.3.3",
+    "vitest": "^1.1.0"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  }
+}

@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoseV - Deadlift</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            color: #ecf0f1;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; color: #e74c3c; }
+        .header p { font-size: 1.1em; color: #95a5a6; }
+        .badge { display: inline-block; padding: 5px 15px; background: #e74c3c; border-radius: 20px; font-size: 0.9em; margin-left: 10px; }
+        .canvas-container { display: flex; justify-content: center; margin-bottom: 30px; background: rgba(0, 0, 0, 0.5); padding: 20px; border-radius: 10px; border: 2px solid #e74c3c; }
+        canvas { border: 1px solid #34595e; background: #0a0a0a; max-width: 100%; height: auto; }
+        .controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+        button { padding: 12px 24px; background: #e74c3c; color: #fff; border: none; border-radius: 5px; font-size: 1em; cursor: pointer; font-weight: bold; transition: all 0.3s ease; }
+        button:hover { background: #c0392b; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3); }
+        button:active { transform: translateY(0); }
+        .info { background: rgba(231, 76, 60, 0.1); border-left: 4px solid #e74c3c; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+        .info h3 { margin-bottom: 10px; color: #e74c3c; }
+        .info p { color: #bdc3c7; line-height: 1.6; }
+        .tech-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        .spec { background: rgba(231, 76, 60, 0.2); padding: 10px 15px; border-radius: 5px; border-left: 3px solid #e74c3c; font-size: 0.9em; }
+        .spec strong { color: #e74c3c; }
+        .footer { text-align: center; color: #7f8c8d; margin-top: 30px; font-size: 0.9em; }
+        .footer a { color: #e74c3c; text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+        .stats { background: rgba(231, 76, 60, 0.1); border-left: 4px solid #e74c3c; padding: 15px; border-radius: 5px; margin-top: 15px; font-size: 0.9em; }
+        .stats strong { color: #e74c3c; }
+        .muscle-indicator { display: inline-block; padding: 5px 12px; background: #e74c3c; border-radius: 20px; font-size: 0.85em; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Deadlift</h1>
+            <p>Classic hip hinge with straight back and powerful leg drive <span class="badge">STRENGTH</span></p>
+        </div>
+
+        <div class="info">
+            <h3>💪 Deadlift Form Analysis</h3>
+            <p>
+                The deadlift is a fundamental compound movement emphasizing proper hip hinge mechanics.
+                Key points: knees bend slightly, hips go back, torso maintains a straight line from head to heels,
+                arms remain fully extended throughout. The movement initiates from the legs and drives through the hips.
+                Watch the spine alignment—it should never round or hyperextend.
+            </p>
+            <div class="tech-specs">
+                <div class="spec"><strong>Duration:</strong> 2.0 seconds</div>
+                <div class="spec"><strong>Keyframes:</strong> 5 phases</div>
+                <div class="spec"><strong>Range:</strong> Setup → Descent → Lowest Point → Ascent → Lockout</div>
+                <div class="spec"><strong>Primary Muscle:</strong> Hamstrings (highlighted)</div>
+                <div class="spec"><strong>Secondary:</strong> Glutes, Quadriceps, Back</div>
+                <div class="spec"><strong>Complexity:</strong> Intermediate</div>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="canvas" width="600" height="500"></canvas>
+        </div>
+
+        <div class="controls">
+            <button onclick="toggleAnimation()">Play/Pause</button>
+            <button onclick="resetAnimation()">Reset</button>
+        </div>
+
+        <div class="info">
+            <h3>🏋️ Deadlift Phases</h3>
+            <p>
+                <strong>Phase 1 (0-300ms): Setup</strong><br>
+                Feet shoulder-width apart. Torso at ~45° angle. Arms straight. Chest up. Core braced.
+                This is the starting position—weight is in the midfoot.
+                <br><br>
+                <strong>Phase 2 (300-700ms): Descent</strong><br>
+                Hips begin to hinge backward. Knees bend slightly (~20° angle). Torso remains straight.
+                Bar stays close to the body, gliding down the legs. Hamstrings lengthen under tension.
+                <br><br>
+                <strong>Phase 3 (700-1000ms): Bottom Position</strong><br>
+                Maximum hip hinge. Knees bent, but not deeply. Chest still up. Spine neutral throughout.
+                This is the point of maximum tension in the hamstrings and lower back.
+                <br><br>
+                <strong>Phase 4 (1000-1500ms): Ascent</strong><br>
+                Powerful leg drive initiates the movement. Hips extend. Knees straighten. Torso rises with hips.
+                The bar accelerates upward. Hamstrings contract powerfully.
+                <br><br>
+                <strong>Phase 5 (1500-2000ms): Lockout</strong><br>
+                Full hip and knee extension. Torso upright. Arms still straight. Weight shifts to heels.
+                Peak contraction in the glutes. Ready to lower for the next rep.
+            </p>
+
+            <div class="stats">
+                <strong>Spine Angle:</strong> Decreases from 45° (setup) to 0° (lockout). Never rounds at any point.
+                <br><strong>Hip Position:</strong> Hips go back during descent, not down. This maintains the straight-line torso.
+                <br><strong>Knee Bend:</strong> Minimal throughout (15-25°). Not a squat—it's a hip-dominant movement.
+                <br><span class="muscle-indicator">🔥 Hamstrings activate during descent and ascent phases</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            Back to <a href="./index.html">Examples Dashboard</a> • 
+            PoseV v1.1.0
+        </div>
+    </div>
+
+    <script>
+        const StandardRig = {
+            id: "standard-human",
+            rootJoint: "hip",
+            joints: [
+                "hip", "spine", "neck", "head",
+                "shoulder_l", "elbow_l", "hand_l",
+                "shoulder_r", "elbow_r", "hand_r",
+                "hip_l", "knee_l", "ankle_l",
+                "hip_r", "knee_r", "ankle_r"
+            ],
+            bones: [
+                ["hip", "spine"], ["spine", "neck"], ["neck", "head"],
+                ["spine", "shoulder_l"], ["shoulder_l", "elbow_l"], ["elbow_l", "hand_l"],
+                ["spine", "shoulder_r"], ["shoulder_r", "elbow_r"], ["elbow_r", "hand_r"],
+                ["hip", "hip_l"], ["hip_l", "knee_l"], ["knee_l", "ankle_l"],
+                ["hip", "hip_r"], ["hip_r", "knee_r"], ["knee_r", "ankle_r"]
+            ]
+        };
+
+        // Base setup position
+        const BaseSetup = {
+            hip: { x: 0, y: 0, z: 0 },
+            spine: { x: 0, y: -60, z: 0 },  // 45° forward lean
+            neck: { x: 0, y: -110, z: 0 },
+            head: { x: 0, y: -140, z: 0 },
+            shoulder_l: { x: 40, y: -55, z: 0 },
+            elbow_l: { x: 40, y: -55, z: 0 },  // Arm straight
+            hand_l: { x: 40, y: -55, z: 0 },   // Holding bar position (down)
+            shoulder_r: { x: -40, y: -55, z: 0 },
+            elbow_r: { x: -40, y: -55, z: 0 },
+            hand_r: { x: -40, y: -55, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },
+            knee_l: { x: 15, y: -30, z: 0 },
+            ankle_l: { x: 15, y: -80, z: 0 },
+            hip_r: { x: -15, y: 0, z: 0 },
+            knee_r: { x: -15, y: -30, z: 0 },
+            ankle_r: { x: -15, y: -80, z: 0 }
+        };
+
+        // Descent - hips go back, knees bend slightly
+        const PhaseDescent = {
+            hip: { x: 0, y: 20, z: 0 },  // Hips back and slightly up
+            spine: { x: 0, y: -50, z: 0 },  // Deeper forward lean
+            neck: { x: 0, y: -100, z: 0 },
+            head: { x: 0, y: -130, z: 0 },
+            shoulder_l: { x: 40, y: -50, z: 0 },
+            elbow_l: { x: 40, y: -50, z: 0 },  // Arms still straight
+            hand_l: { x: 40, y: -50, z: 0 },   // Bar following
+            shoulder_r: { x: -40, y: -50, z: 0 },
+            elbow_r: { x: -40, y: -50, z: 0 },
+            hand_r: { x: -40, y: -50, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },
+            knee_l: { x: 15, y: -50, z: 0 },  // More knee bend
+            ankle_l: { x: 15, y: -100, z: 0 },
+            hip_r: { x: -15, y: 0, z: 0 },
+            knee_r: { x: -15, y: -50, z: 0 },
+            ankle_r: { x: -15, y: -100, z: 0 }
+        };
+
+        // Bottom position - deepest point
+        const PhaseBottom = {
+            hip: { x: 0, y: 40, z: 0 },  // Maximum hip hinge backward
+            spine: { x: 0, y: -35, z: 0 },  // Maximum forward lean
+            neck: { x: 0, y: -85, z: 0 },
+            head: { x: 0, y: -115, z: 0 },
+            shoulder_l: { x: 40, y: -35, z: 0 },
+            elbow_l: { x: 40, y: -35, z: 0 },
+            hand_l: { x: 40, y: -35, z: 0 },
+            shoulder_r: { x: -40, y: -35, z: 0 },
+            elbow_r: { x: -40, y: -35, z: 0 },
+            hand_r: { x: -40, y: -35, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },
+            knee_l: { x: 15, y: -70, z: 0 },  // Maximum knee bend (but still not squat)
+            ankle_l: { x: 15, y: -130, z: 0 },
+            hip_r: { x: -15, y: 0, z: 0 },
+            knee_r: { x: -15, y: -70, z: 0 },
+            ankle_r: { x: -15, y: -130, z: 0 }
+        };
+
+        // Ascent - driving through the legs
+        const PhaseAscent = {
+            hip: { x: 0, y: 10, z: 0 },  // Hips extending upward
+            spine: { x: 0, y: -75, z: 0 },  // Torso rising
+            neck: { x: 0, y: -125, z: 0 },
+            head: { x: 0, y: -155, z: 0 },
+            shoulder_l: { x: 40, y: -75, z: 0 },
+            elbow_l: { x: 40, y: -75, z: 0 },
+            hand_l: { x: 40, y: -75, z: 0 },
+            shoulder_r: { x: -40, y: -75, z: 0 },
+            elbow_r: { x: -40, y: -75, z: 0 },
+            hand_r: { x: -40, y: -75, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },
+            knee_l: { x: 15, y: -20, z: 0 },  // Knee extending
+            ankle_l: { x: 15, y: -70, z: 0 },
+            hip_r: { x: -15, y: 0, z: 0 },
+            knee_r: { x: -15, y: -20, z: 0 },
+            ankle_r: { x: -15, y: -70, z: 0 }
+        };
+
+        // Lockout position - full extension
+        const PhaseLockout = {
+            hip: { x: 0, y: 0, z: 0 },  // Back to neutral
+            spine: { x: 0, y: -95, z: 0 },  // Fully upright
+            neck: { x: 0, y: -145, z: 0 },
+            head: { x: 0, y: -175, z: 0 },
+            shoulder_l: { x: 40, y: -95, z: 0 },
+            elbow_l: { x: 40, y: -95, z: 0 },
+            hand_l: { x: 40, y: -95, z: 0 },
+            shoulder_r: { x: -40, y: -95, z: 0 },
+            elbow_r: { x: -40, y: -95, z: 0 },
+            hand_r: { x: -40, y: -95, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },
+            knee_l: { x: 15, y: -5, z: 0 },
+            ankle_l: { x: 15, y: -60, z: 0 },
+            hip_r: { x: -15, y: 0, z: 0 },
+            knee_r: { x: -15, y: -5, z: 0 },
+            ankle_r: { x: -15, y: -60, z: 0 }
+        };
+
+        const DeadliftAnimation = {
+            id: "deadlift",
+            rigId: "standard-human",
+            duration: 2000,
+            keyframes: [
+                { time: 0, pose: BaseSetup },
+                { time: 400, pose: PhaseDescent },
+                { time: 700, pose: PhaseBottom },
+                { time: 1200, pose: PhaseAscent },
+                { time: 1600, pose: PhaseLockout },
+                { time: 2000, pose: BaseSetup }
+            ]
+        };
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let isPlaying = true;
+        let startTime = Date.now();
+        let lastElapsed = 0;
+
+        function interpolatePose(poseA, poseB, t) {
+            const result = {};
+            for (const joint of StandardRig.joints) {
+                result[joint] = {
+                    x: poseA[joint].x + (poseB[joint].x - poseA[joint].x) * t,
+                    y: poseA[joint].y + (poseB[joint].y - poseA[joint].y) * t,
+                    z: poseA[joint].z + (poseB[joint].z - poseA[joint].z) * t
+                };
+            }
+            return result;
+        }
+
+        function getPoseAtTime(time) {
+            const prevFrame = DeadliftAnimation.keyframes.find(kf => kf.time <= time);
+            const nextFrame = DeadliftAnimation.keyframes.find(kf => kf.time > time);
+            
+            if (!nextFrame) return prevFrame.pose;
+            
+            const frameDuration = nextFrame.time - prevFrame.time;
+            const frameProgress = (time - prevFrame.time) / frameDuration;
+            
+            return interpolatePose(prevFrame.pose, nextFrame.pose, frameProgress);
+        }
+
+        function drawSkeleton(ctx, pose, rig, centerX, centerY, scale = 1.3, highlightMuscles = false) {
+            // Draw bar (held by hands)
+            const handL = pose.hand_l;
+            const handR = pose.hand_r;
+            ctx.strokeStyle = '#c0a080';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.moveTo(centerX + handL.x * scale, centerY + handL.y * scale);
+            ctx.lineTo(centerX + handR.x * scale, centerY + handR.y * scale);
+            ctx.stroke();
+
+            // Draw bones
+            ctx.strokeStyle = highlightMuscles ? '#ff6b6b' : '#ffffff';
+            ctx.lineWidth = highlightMuscles ? 3 : 2;
+            
+            for (const [jointA, jointB] of rig.bones) {
+                const a = pose[jointA];
+                const b = pose[jointB];
+                if (a && b) {
+                    // Highlight hamstring chain (hip_l-knee_l, hip_r-knee_r, knee_l-ankle_l, knee_r-ankle_r)
+                    const isHamstringBone = (
+                        (jointA === 'hip_l' && jointB === 'knee_l') ||
+                        (jointA === 'hip_r' && jointB === 'knee_r') ||
+                        (jointA === 'knee_l' && jointB === 'ankle_l') ||
+                        (jointA === 'knee_r' && jointB === 'ankle_r')
+                    );
+                    
+                    if (highlightMuscles && isHamstringBone) {
+                        ctx.strokeStyle = '#ff4444';
+                        ctx.lineWidth = 4;
+                    } else if (!highlightMuscles) {
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2;
+                    }
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(centerX + a.x * scale, centerY + a.y * scale);
+                    ctx.lineTo(centerX + b.x * scale, centerY + b.y * scale);
+                    ctx.stroke();
+                }
+            }
+
+            // Draw joints
+            ctx.fillStyle = highlightMuscles ? '#ff6b6b' : '#e74c3c';
+            for (const jointName of rig.joints) {
+                const joint = pose[jointName];
+                if (joint) {
+                    const x = centerX + joint.x * scale;
+                    const y = centerY + joint.y * scale;
+                    ctx.beginPath();
+                    ctx.arc(x, y, highlightMuscles ? 5 : 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function drawBar(ctx, centerX, centerY, scale = 1.3) {
+            // Draw weightlifting bar with plates
+            ctx.fillStyle = '#8b7355';
+            ctx.fillRect(centerX - 120, centerY + 250, 240, 15);
+            
+            // Plates
+            ctx.fillStyle = '#d4a574';
+            ctx.fillRect(centerX - 140, centerY + 245, 25, 25);
+            ctx.fillRect(centerX + 115, centerY + 245, 25, 25);
+        }
+
+        function clearCanvas() {
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawInfo(ctx, text, x, y, color = '#e74c3c', fontSize = 14) {
+            ctx.font = fontSize + 'px Arial';
+            ctx.fillStyle = color;
+            ctx.fillText(text, x, y);
+        }
+
+        function animate() {
+            clearCanvas();
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2 + 50;
+            
+            if (isPlaying) {
+                const elapsed = Date.now() - startTime;
+                lastElapsed = elapsed;
+                const progress = (elapsed % DeadliftAnimation.duration) / DeadliftAnimation.duration;
+                const currentPose = getPoseAtTime(elapsed % DeadliftAnimation.duration);
+                
+                // Highlight hamstrings during descent (30%-70% of cycle)
+                const shouldHighlight = progress >= 0.3 && progress <= 0.7;
+                
+                drawSkeleton(ctx, currentPose, StandardRig, centerX, centerY, 1.3, shouldHighlight);
+                drawBar(ctx, centerX, centerY);
+                
+                drawInfo(ctx, `Deadlift - ${(progress * 100).toFixed(0)}%`, 20, 30);
+                
+                if (shouldHighlight) {
+                    drawInfo(ctx, '🔥 HAMSTRING ACTIVATION', 20, 50, '#ff4444', 13);
+                }
+            } else {
+                drawSkeleton(ctx, BaseSetup, StandardRig, centerX, centerY, 1.3, false);
+                drawBar(ctx, centerX, centerY);
+                drawInfo(ctx, 'Deadlift - Paused', 20, 30);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function toggleAnimation() {
+            isPlaying = !isPlaying;
+            if (isPlaying) startTime = Date.now() - (lastElapsed % DeadliftAnimation.duration);
+        }
+
+        function resetAnimation() {
+            startTime = Date.now();
+            lastElapsed = 0;
+            isPlaying = true;
+        }
+
+        animate();
+    </script>
+</body>
+</html>

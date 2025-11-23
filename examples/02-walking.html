@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoseV - Walking</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            color: #ecf0f1;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; color: #2ecc71; }
+        .header p { font-size: 1.1em; color: #95a5a6; }
+        .badge { display: inline-block; padding: 5px 15px; background: #2ecc71; border-radius: 20px; font-size: 0.9em; margin-left: 10px; }
+        .canvas-container { display: flex; justify-content: center; margin-bottom: 30px; background: rgba(0, 0, 0, 0.5); padding: 20px; border-radius: 10px; border: 2px solid #2ecc71; }
+        canvas { border: 1px solid #34595e; background: #0a0a0a; max-width: 100%; height: auto; }
+        .controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+        button { padding: 12px 24px; background: #2ecc71; color: #1a1a1a; border: none; border-radius: 5px; font-size: 1em; cursor: pointer; font-weight: bold; transition: all 0.3s ease; }
+        button:hover { background: #27ae60; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3); }
+        .info { background: rgba(46, 204, 113, 0.1); border-left: 4px solid #2ecc71; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+        .info h3 { margin-bottom: 10px; color: #2ecc71; }
+        .info p { color: #bdc3c7; line-height: 1.6; }
+        .tech-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        .spec { background: rgba(46, 204, 113, 0.2); padding: 10px 15px; border-radius: 5px; border-left: 3px solid #2ecc71; font-size: 0.9em; }
+        .spec strong { color: #2ecc71; }
+        .footer { text-align: center; color: #7f8c8d; margin-top: 30px; font-size: 0.9em; }
+        .footer a { color: #2ecc71; text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+        .stats { background: rgba(46, 204, 113, 0.1); border-left: 4px solid #2ecc71; padding: 15px; border-radius: 5px; margin-top: 15px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Walking</h1>
+            <p>Natural gait with forward kinematics and hip bob <span class="badge">BASIC</span></p>
+        </div>
+
+        <div class="info">
+            <h3>ℹ️ Walking with Forward Kinematics</h3>
+            <p>
+                This animation uses Forward Kinematics (FK) to calculate joint positions from angles.
+                Bone lengths are fixed (Thigh=50, Shin=50, etc.), preventing unnatural stretching.
+                The hip bobs naturally using sine wave oscillation. Opposite limb coordination creates authentic walking.
+            </p>
+            <div class="tech-specs">
+                <div class="spec"><strong>Duration:</strong> 2 seconds</div>
+                <div class="spec"><strong>FK Angles:</strong> Hip flexion, knee bend</div>
+                <div class="spec"><strong>Hip Bob:</strong> Sine wave ±5 units</div>
+                <div class="spec"><strong>Stride:</strong> ~80 units per cycle</div>
+                <div class="spec"><strong>Complexity:</strong> Basic</div>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="canvas" width="600" height="500"></canvas>
+        </div>
+
+        <div class="controls">
+            <button onclick="toggleAnimation()">Play/Pause</button>
+            <button onclick="resetAnimation()">Reset</button>
+        </div>
+
+        <div class="info">
+            <h3>🚶 Gait Phases</h3>
+            <p>
+                <strong>Phase 1 (0-25%): Right Contact</strong> - Right foot makes contact. Left leg begins forward swing.
+                <br><br>
+                <strong>Phase 2 (25-50%): Left Passing Peak</strong> - Left leg reaches maximum height as it passes.
+                <br><br>
+                <strong>Phase 3 (50-75%): Left Contact</strong> - Left foot makes contact. Right leg begins forward swing.
+                <br><br>
+                <strong>Phase 4 (75-100%): Right Passing Peak</strong> - Right leg swings forward. Loop repeats.
+            </p>
+
+            <div class="stats">
+                <strong>✓ Fixed Bone Lengths:</strong> Thigh, shin, upper arm, forearm stay constant throughout.
+                <br><strong>✓ Realistic Angles:</strong> Hip flexion and knee bend drive the movement, not manual coordinates.
+                <br><strong>✓ Natural Hip Bob:</strong> Sine wave oscillation adds weight transfer realism.
+            </div>
+        </div>
+
+        <div class="footer">
+            Back to <a href="./index.html">Examples Dashboard</a> • PoseV v1.1.0
+        </div>
+    </div>
+
+    <script src="./PoseFactory.js"></script>
+    <script>
+        const StandardRig = {
+            id: "standard-human",
+            rootJoint: "hip",
+            joints: [
+                "hip", "spine", "neck", "head",
+                "shoulder_l", "elbow_l", "hand_l",
+                "shoulder_r", "elbow_r", "hand_r",
+                "hip_l", "knee_l", "ankle_l",
+                "hip_r", "knee_r", "ankle_r"
+            ],
+            bones: [
+                ["hip", "spine"], ["spine", "neck"], ["neck", "head"],
+                ["spine", "shoulder_l"], ["shoulder_l", "elbow_l"], ["elbow_l", "hand_l"],
+                ["spine", "shoulder_r"], ["shoulder_r", "elbow_r"], ["elbow_r", "hand_r"],
+                ["hip", "hip_l"], ["hip_l", "knee_l"], ["knee_l", "ankle_l"],
+                ["hip", "hip_r"], ["hip_r", "knee_r"], ["knee_r", "ankle_r"]
+            ]
+        };
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let isPlaying = true;
+        let startTime = Date.now();
+        let lastElapsed = 0;
+        const factory = new PoseFactory();
+
+        function drawSkeleton(ctx, pose, rig, centerX, centerY, scale = 1.3) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            for (const [jointA, jointB] of rig.bones) {
+                const a = pose[jointA];
+                const b = pose[jointB];
+                if (a && b) {
+                    ctx.beginPath();
+                    ctx.moveTo(centerX + a.x * scale, centerY + a.y * scale);
+                    ctx.lineTo(centerX + b.x * scale, centerY + b.y * scale);
+                    ctx.stroke();
+                }
+            }
+
+            ctx.fillStyle = '#2ecc71';
+            for (const jointName of rig.joints) {
+                const joint = pose[jointName];
+                if (joint) {
+                    const x = centerX + joint.x * scale;
+                    const y = centerY + joint.y * scale;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function clearCanvas() {
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawInfo(ctx, text, x, y, color = '#2ecc71') {
+            ctx.font = '12px Arial';
+            ctx.fillStyle = color;
+            ctx.fillText(text, x, y);
+        }
+
+        function animate() {
+            clearCanvas();
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2 + 30;
+            
+            if (isPlaying) {
+                const elapsed = Date.now() - startTime;
+                lastElapsed = elapsed;
+                const progress = (elapsed % 2000) / 2000;
+                const currentPose = factory.generateWalkingPose(progress);
+                drawSkeleton(ctx, currentPose, StandardRig, centerX, centerY, 1.3);
+                drawInfo(ctx, `Walking - ${(progress * 100).toFixed(0)}%`, 20, 30);
+            } else {
+                const currentPose = factory.generateWalkingPose(0);
+                drawSkeleton(ctx, currentPose, StandardRig, centerX, centerY, 1.3);
+                drawInfo(ctx, 'Walking - Paused', 20, 30);
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function toggleAnimation() {
+            isPlaying = !isPlaying;
+            if (isPlaying) startTime = Date.now() - (lastElapsed % 2000);
+        }
+
+        function resetAnimation() {
+            startTime = Date.now();
+            lastElapsed = 0;
+            isPlaying = true;
+        }
+
+        animate();
+    </script>
+</body>
+</html>

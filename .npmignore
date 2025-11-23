@@ -1,0 +1,80 @@
+# Development dependencies and configs
+node_modules/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Build and bundling
+rollup.config.js
+tsconfig.json
+vitest.config.ts
+.eslintrc.cjs
+.prettierrc
+
+# Source code
+src/
+scripts/
+
+# Testing
+**/*.test.ts
+**/*.spec.ts
+__tests__/
+test-imports.ts
+
+# Documentation and guides
+ARCHITECTURE.md
+DOCUMENTATION_INDEX.md
+ANIMATION_ENGINE_GUIDE.md
+CANVAS2D_RENDERER_GUIDE.md
+DEBUG_QUICK_START.md
+DEBUG_VISUALIZATION_GUIDE.md
+DELIVERY_SUMMARY.md
+DEPLOYMENT_READY.md
+FSM_COMPLETE.md
+FSM_GUIDE.md
+FSM_IMPLEMENTATION.md
+HARDENING_COMPLETE.md
+IMPLEMENTATION_SUMMARY.md
+MOVEMENT_DELIVERY_SUMMARY.md
+MOVEMENT_SYSTEM.md
+PROJECT_STRUCTURE.md
+RENDERER_IMPLEMENTATION_SUMMARY.md
+RENDERER_QUICK_START.md
+SESSION_COMPLETION_SUMMARY.md
+VUE_QUICK_START.md
+VUE_WRAPPER_GUIDE.md
+VUE_WRAPPER_SUMMARY.md
+CONTRIBUTING.md
+CHANGELOG.md
+
+# Repository files
+.git/
+.gitignore
+.github/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Distribution analysis
+dist-stats.json
+bundle-analysis.json
+
+# Hidden files
+.env
+.env.local
+.env.*.local
+
+# Misc
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+docs/

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoseV - Tennis Serve</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            color: #ecf0f1;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; color: #3498db; }
+        .header p { font-size: 1.1em; color: #95a5a6; }
+        .badge { display: inline-block; padding: 5px 15px; background: #3498db; border-radius: 20px; font-size: 0.9em; margin-left: 10px; }
+        .canvas-container { display: flex; justify-content: center; margin-bottom: 30px; background: rgba(0, 0, 0, 0.5); padding: 20px; border-radius: 10px; border: 2px solid #3498db; }
+        canvas { border: 1px solid #34595e; background: #0a0a0a; max-width: 100%; height: auto; }
+        .controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+        button { padding: 12px 24px; background: #3498db; color: #fff; border: none; border-radius: 5px; font-size: 1em; cursor: pointer; font-weight: bold; transition: all 0.3s ease; }
+        button:hover { background: #2980b9; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3); }
+        button:active { transform: translateY(0); }
+        .info { background: rgba(52, 152, 219, 0.1); border-left: 4px solid #3498db; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+        .info h3 { margin-bottom: 10px; color: #3498db; }
+        .info p { color: #bdc3c7; line-height: 1.6; }
+        .tech-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        .spec { background: rgba(52, 152, 219, 0.2); padding: 10px 15px; border-radius: 5px; border-left: 3px solid #3498db; font-size: 0.9em; }
+        .spec strong { color: #3498db; }
+        .footer { text-align: center; color: #7f8c8d; margin-top: 30px; font-size: 0.9em; }
+        .footer a { color: #3498db; text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+        .stats { background: rgba(52, 152, 219, 0.1); border-left: 4px solid #3498db; padding: 15px; border-radius: 5px; margin-top: 15px; font-size: 0.9em; }
+        .stats strong { color: #3498db; }
+        .timing-note { display: inline-block; padding: 5px 12px; background: #3498db; color: #fff; border-radius: 20px; font-size: 0.85em; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Tennis Serve</h1>
+            <p>High-speed asymmetric strike with controlled follow-through <span class="badge">SPORTS</span></p>
+        </div>
+
+        <div class="info">
+            <h3>🎾 Tennis Serve Mechanics</h3>
+            <p>
+                The tennis serve is one of the most explosive movements in sports. It requires perfect coordination between
+                the toss, rotation, and striking arm. The serve sequence involves: a controlled toss with the left arm,
+                assuming the "trophy pose" where the right arm is cocked back, then explosively extending upward and forward
+                to make contact with the ball, followed by a flowing follow-through across the body.
+                Watch the timing—the toss is slow and controlled, while the strike is explosive.
+            </p>
+            <div class="tech-specs">
+                <div class="spec"><strong>Duration:</strong> 1.8 seconds</div>
+                <div class="spec"><strong>Keyframes:</strong> 6 phases</div>
+                <div class="spec"><strong>Range:</strong> Setup → Toss → Trophy → Loading → Strike → Follow-through</div>
+                <div class="spec"><strong>Strike Speed:</strong> 2x normal interpolation</div>
+                <div class="spec"><strong>Asymmetry:</strong> Left arm up, right arm back</div>
+                <div class="spec"><strong>Complexity:</strong> Advanced</div>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="canvas" width="600" height="500"></canvas>
+        </div>
+
+        <div class="controls">
+            <button onclick="toggleAnimation()">Play/Pause</button>
+            <button onclick="resetAnimation()">Reset</button>
+        </div>
+
+        <div class="info">
+            <h3>🏃 Tennis Serve Phases</h3>
+            <p>
+                <strong>Phase 1 (0-200ms): Setup</strong><br>
+                Feet shoulder-width apart, knees slightly bent. Both arms at sides. Ready position before the sequence begins.
+                <br><br>
+                <strong>Phase 2 (200-500ms): Toss & Rotation</strong><br>
+                Left arm rises to toss the ball upward. Right arm begins rotating backward. Torso starts to rotate slightly.
+                This phase is slower—controlled movement to set up the serve.
+                <br><br>
+                <strong>Phase 3 (500-800ms): Trophy Pose</strong><br>
+                Right arm cocked back behind the head in the classic "trophy pose." Left arm continues upward following the imaginary ball.
+                Knees bend deeper for power accumulation. Shoulders are rotated, ready to uncoil.
+                <br><br>
+                <strong>Phase 4 (800-1000ms): Loading (Hold)</strong><br>
+                Peak bend in the knees. Right arm held in trophy position. Maximum coil in the torso. This brief hold
+                creates the timing for the explosive strike that follows.
+                <br><br>
+                <strong>Phase 5 (1000-1300ms): STRIKE (FAST)</strong><br>
+                ⚡ EXPLOSIVE PHASE - 2x speed. Right arm extends fully overhead. Body extends upward and forward.
+                Left arm comes down naturally. Maximum velocity in the striking arm. This is the "whiplash" moment.
+                <br><br>
+                <strong>Phase 6 (1300-1800ms): Follow-through</strong><br>
+                Right arm crosses the body after impact. Torso continues rotating. Left leg may lift slightly for balance.
+                Movement flows naturally from the strike. Deceleration begins as the serve completes.
+            </p>
+
+            <div class="stats">
+                <strong>Asymmetric Design:</strong> Left arm up (toss), right arm back (strike). Creates authentic tennis serve biomechanics.
+                <br><strong>Whiplash Effect:</strong> Fast acceleration during strike (1000-1300ms), slower deceleration in follow-through.
+                <br><strong>Torso Rotation:</strong> ~60° rotation from initial position to trophy pose, then rapid uncoil during strike.
+                <br><span class="timing-note">⚡ Strike phase (1000-1300ms) uses 2x interpolation speed for realism</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            Back to <a href="./index.html">Examples Dashboard</a> • 
+            PoseV v1.1.0
+        </div>
+    </div>
+
+    <script>
+        const StandardRig = {
+            id: "standard-human",
+            rootJoint: "hip",
+            joints: [
+                "hip", "spine", "neck", "head",
+                "shoulder_l", "elbow_l", "hand_l",
+                "shoulder_r", "elbow_r", "hand_r",
+                "hip_l", "knee_l", "ankle_l",
+                "hip_r", "knee_r", "ankle_r"
+            ],
+            bones: [
+                ["hip", "spine"], ["spine", "neck"], ["neck", "head"],
+                ["spine", "shoulder_l"], ["shoulder_l", "elbow_l"], ["elbow_l", "hand_l"],
+                ["spine", "shoulder_r"], ["shoulder_r", "elbow_r"], ["elbow_r", "hand_r"],
+                ["hip", "hip_l"], ["hip_l", "knee_l"], ["knee_l", "ankle_l"],
+                ["hip", "hip_r"], ["hip_r", "knee_r"], ["knee_r", "ankle_r"]
+            ]
+        };
+
+        // Phase 1: Setup - ready position
+        const PhaseSetup = {
+            hip: { x: 0, y: 0, z: 0 },
+            spine: { x: 0, y: -80, z: 0 },
+            neck: { x: 0, y: -130, z: 0 },
+            head: { x: 0, y: -160, z: 0 },
+            shoulder_l: { x: 40, y: -80, z: 0 },
+            elbow_l: { x: 50, y: -50, z: 0 },
+            hand_l: { x: 60, y: -20, z: 0 },
+            shoulder_r: { x: -40, y: -80, z: 0 },
+            elbow_r: { x: -50, y: -50, z: 0 },
+            hand_r: { x: -60, y: -20, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },
+            knee_l: { x: 15, y: -100, z: 0 },
+            ankle_l: { x: 15, y: -200, z: 0 },
+            hip_r: { x: -15, y: 0, z: 0 },
+            knee_r: { x: -15, y: -100, z: 0 },
+            ankle_r: { x: -15, y: -200, z: 0 }
+        };
+
+        // Phase 2: Toss & rotation - LEFT ARM UP, RIGHT ARM BACK
+        const PhaseToss = {
+            hip: { x: 0, y: 5, z: 0 },
+            spine: { x: -10, y: -78, z: 0 },  // Slight rotation
+            neck: { x: -10, y: -128, z: 0 },
+            head: { x: -10, y: -158, z: 0 },
+            shoulder_l: { x: 50, y: -100, z: 0 },  // Left arm UP
+            elbow_l: { x: 55, y: -130, z: 0 },
+            hand_l: { x: 60, y: -160, z: 0 },
+            shoulder_r: { x: -50, y: -70, z: 0 },  // Right arm BACK
+            elbow_r: { x: -70, y: -40, z: 0 },
+            hand_r: { x: -80, y: -20, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },
+            knee_l: { x: 15, y: -90, z: 0 },
+            ankle_l: { x: 15, y: -190, z: 0 },
+            hip_r: { x: -15, y: 0, z: 0 },
+            knee_r: { x: -15, y: -90, z: 0 },
+            ankle_r: { x: -15, y: -190, z: 0 }
+        };
+
+        // Phase 3: Trophy pose
+        const PhaseTrophy = {
+            hip: { x: 0, y: 20, z: 0 },
+            spine: { x: -15, y: -75, z: 0 },  // More rotation
+            neck: { x: -15, y: -125, z: 0 },
+            head: { x: -15, y: -155, z: 0 },
+            shoulder_l: { x: 45, y: -120, z: 0 },  // Left arm still up
+            elbow_l: { x: 50, y: -150, z: 0 },
+            hand_l: { x: 55, y: -180, z: 0 },
+            shoulder_r: { x: -50, y: -60, z: 0 },  // Right arm COCKED BACK (trophy)
+            elbow_r: { x: -60, y: -30, z: 0 },
+            hand_r: { x: -70, y: -10, z: 0 },
+            hip_l: { x: 15, y: 20, z: 0 },
+            knee_l: { x: 15, y: -70, z: 0 },
+            ankle_l: { x: 15, y: -170, z: 0 },
+            hip_r: { x: -15, y: 20, z: 0 },
+            knee_r: { x: -15, y: -70, z: 0 },
+            ankle_r: { x: -15, y: -170, z: 0 }
+        };
+
+        // Phase 4: Loading (hold) - peak coil
+        const PhaseLoading = JSON.parse(JSON.stringify(PhaseTrophy));
+        PhaseLoading.knee_l.y = -50;  // Deeper knee bend
+        PhaseLoading.knee_r.y = -50;
+
+        // Phase 5: STRIKE - explosive extension
+        const PhaseStrike = {
+            hip: { x: 0, y: -20, z: 0 },  // Body extends up
+            spine: { x: 5, y: -95, z: 0 },  // Uncoil rotation
+            neck: { x: 5, y: -145, z: 0 },
+            head: { x: 5, y: -175, z: 0 },
+            shoulder_l: { x: 30, y: -95, z: 0 },  // Left arm comes down
+            elbow_l: { x: 35, y: -80, z: 0 },
+            hand_l: { x: 40, y: -60, z: 0 },
+            shoulder_r: { x: -20, y: -100, z: 0 },  // Right arm FULLY EXTENDED UP
+            elbow_r: { x: -15, y: -150, z: 0 },
+            hand_r: { x: -10, y: -200, z: 0 },
+            hip_l: { x: 15, y: -20, z: 0 },
+            knee_l: { x: 15, y: -40, z: 0 },
+            ankle_l: { x: 15, y: -140, z: 0 },
+            hip_r: { x: -15, y: -20, z: 0 },
+            knee_r: { x: -15, y: -30, z: 0 },
+            ankle_r: { x: -15, y: -130, z: 0 }
+        };
+
+        // Phase 6: Follow-through - right arm crosses body
+        const PhaseFollowThrough = {
+            hip: { x: 0, y: 0, z: 0 },
+            spine: { x: 20, y: -80, z: 0 },  // Full rotation opposite direction
+            neck: { x: 20, y: -130, z: 0 },
+            head: { x: 20, y: -160, z: 0 },
+            shoulder_l: { x: 35, y: -75, z: 0 },  // Left arm natural
+            elbow_l: { x: 40, y: -50, z: 0 },
+            hand_l: { x: 45, y: -25, z: 0 },
+            shoulder_r: { x: -30, y: -80, z: 0 },  // Right arm CROSSES BODY
+            elbow_r: { x: -50, y: -60, z: 0 },
+            hand_r: { x: -70, y: -40, z: 0 },
+            hip_l: { x: 15, y: 0, z: 0 },
+            knee_l: { x: 15, y: -90, z: 0 },
+            ankle_l: { x: 15, y: -190, z: 0 },
+            hip_r: { x: -15, y: 10, z: 0 },  // Right leg may lift slightly
+            knee_r: { x: -15, y: -80, z: 0 },
+            ankle_r: { x: -15, y: -180, z: 0 }
+        };
+
+        const TennisServeAnimation = {
+            id: "tennis_serve",
+            rigId: "standard-human",
+            duration: 1800,
+            keyframes: [
+                { time: 0, pose: PhaseSetup },
+                { time: 300, pose: PhaseToss },
+                { time: 600, pose: PhaseTrophy },
+                { time: 900, pose: PhaseLoading },
+                { time: 1250, pose: PhaseStrike },
+                { time: 1800, pose: PhaseFollowThrough }
+            ]
+        };
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let isPlaying = true;
+        let startTime = Date.now();
+        let lastElapsed = 0;
+
+        function interpolatePose(poseA, poseB, t) {
+            const result = {};
+            for (const joint of StandardRig.joints) {
+                result[joint] = {
+                    x: poseA[joint].x + (poseB[joint].x - poseA[joint].x) * t,
+                    y: poseA[joint].y + (poseB[joint].y - poseA[joint].y) * t,
+                    z: poseA[joint].z + (poseB[joint].z - poseA[joint].z) * t
+                };
+            }
+            return result;
+        }
+
+        function getPoseAtTime(time) {
+            const prevFrame = TennisServeAnimation.keyframes.find(kf => kf.time <= time);
+            const nextFrame = TennisServeAnimation.keyframes.find(kf => kf.time > time);
+            
+            if (!nextFrame) return prevFrame.pose;
+            
+            const frameDuration = nextFrame.time - prevFrame.time;
+            let frameProgress = (time - prevFrame.time) / frameDuration;
+            
+            // Apply 2x speed during strike phase (900-1250ms)
+            if (prevFrame.time >= 900 && nextFrame.time <= 1250) {
+                // Strike phase: use easeOut for realistic whiplash
+                frameProgress = 1 - Math.pow(1 - frameProgress, 2);
+            }
+            
+            return interpolatePose(prevFrame.pose, nextFrame.pose, frameProgress);
+        }
+
+        function drawSkeleton(ctx, pose, rig, centerX, centerY, scale = 1.3, highlightStrike = false) {
+            // Draw ball (imaginary, at hand position during toss)
+            const handL = pose.hand_l;
+            ctx.fillStyle = '#ffff00';
+            ctx.beginPath();
+            ctx.arc(centerX + handL.x * scale, centerY + handL.y * scale - 20, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw bones
+            ctx.strokeStyle = highlightStrike ? '#ff6b6b' : '#ffffff';
+            ctx.lineWidth = highlightStrike ? 3 : 2;
+            
+            for (const [jointA, jointB] of rig.bones) {
+                const a = pose[jointA];
+                const b = pose[jointB];
+                if (a && b) {
+                    // Highlight right arm during strike
+                    const isRightArmBone = (
+                        (jointA === 'spine' && jointB === 'shoulder_r') ||
+                        (jointA === 'shoulder_r' && jointB === 'elbow_r') ||
+                        (jointA === 'elbow_r' && jointB === 'hand_r')
+                    );
+                    
+                    if (highlightStrike && isRightArmBone) {
+                        ctx.strokeStyle = '#ff4444';
+                        ctx.lineWidth = 4;
+                    } else if (!highlightStrike) {
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2;
+                    }
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(centerX + a.x * scale, centerY + a.y * scale);
+                    ctx.lineTo(centerX + b.x * scale, centerY + b.y * scale);
+                    ctx.stroke();
+                }
+            }
+
+            // Draw joints
+            ctx.fillStyle = highlightStrike ? '#ff6b6b' : '#3498db';
+            for (const jointName of rig.joints) {
+                const joint = pose[jointName];
+                if (joint) {
+                    const x = centerX + joint.x * scale;
+                    const y = centerY + joint.y * scale;
+                    ctx.beginPath();
+                    ctx.arc(x, y, highlightStrike ? 5 : 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function clearCanvas() {
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawInfo(ctx, text, x, y, color = '#3498db', fontSize = 14) {
+            ctx.font = fontSize + 'px Arial';
+            ctx.fillStyle = color;
+            ctx.fillText(text, x, y);
+        }
+
+        function getPhaseLabel(progress) {
+            if (progress < 0.167) return "Setup";
+            if (progress < 0.333) return "Toss";
+            if (progress < 0.5) return "Trophy";
+            if (progress < 0.667) return "Loading";
+            if (progress < 0.833) return "STRIKE ⚡";
+            return "Follow-through";
+        }
+
+        function animate() {
+            clearCanvas();
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2 - 20;
+            
+            if (isPlaying) {
+                const elapsed = Date.now() - startTime;
+                lastElapsed = elapsed;
+                const progress = (elapsed % TennisServeAnimation.duration) / TennisServeAnimation.duration;
+                const currentPose = getPoseAtTime(elapsed % TennisServeAnimation.duration);
+                
+                // Highlight during strike (900-1250ms = 50%-69%)
+                const shouldHighlight = progress >= 0.5 && progress <= 0.69;
+                
+                drawSkeleton(ctx, currentPose, StandardRig, centerX, centerY, 1.3, shouldHighlight);
+                
+                drawInfo(ctx, `Tennis Serve - ${(progress * 100).toFixed(0)}%`, 20, 30);
+                drawInfo(ctx, `Phase: ${getPhaseLabel(progress)}`, 20, 50, '#3498db', 12);
+                
+                if (shouldHighlight) {
+                    drawInfo(ctx, '⚡ WHIPLASH STRIKE (2x Speed)', 20, 70, '#ff4444', 13);
+                }
+            } else {
+                drawSkeleton(ctx, PhaseSetup, StandardRig, centerX, centerY, 1.3, false);
+                drawInfo(ctx, 'Tennis Serve - Paused', 20, 30);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function toggleAnimation() {
+            isPlaying = !isPlaying;
+            if (isPlaying) startTime = Date.now() - (lastElapsed % TennisServeAnimation.duration);
+        }
+
+        function resetAnimation() {
+            startTime = Date.now();
+            lastElapsed = 0;
+            isPlaying = true;
+        }
+
+        animate();
+    </script>
+</body>
+</html>
